@@ -38,8 +38,11 @@ export function YouTubeVideoSection({ interactionsEnabled = true }: { interactio
   );
 }
 
+// YouTube (errors 152/153) rejects embeds that have no valid website origin/referrer.
+const EMBED_ORIGIN = "https://isinschools.org";
+
 function EmbeddedYouTubeVideo({ video, onClose }: { video: YouTubeVideo; onClose: () => void }) {
-  const source = `https://www.youtube-nocookie.com/embed/${video.id}?rel=0&playsinline=1&hl=ar&origin=https%3A%2F%2Fwww.youtube.com`;
+  const source = `https://www.youtube.com/embed/${video.id}?rel=0&playsinline=1&hl=ar&enablejsapi=1&origin=${encodeURIComponent(EMBED_ORIGIN)}&widget_referrer=${encodeURIComponent(EMBED_ORIGIN)}`;
   const html = `<!doctype html><html lang="ar"><head><meta name="viewport" content="width=device-width,initial-scale=1"/><style>html,body{margin:0;background:#000;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="${source}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>`;
   const openExternal = () => void Linking.openURL(`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`);
   return (
@@ -51,7 +54,7 @@ function EmbeddedYouTubeVideo({ video, onClose }: { video: YouTubeVideo; onClose
       <View style={styles.playerFrame}>
         {Platform.OS === "web"
           ? createElement("iframe", { src: source, title: video.title, allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", allowFullScreen: true, referrerPolicy: "strict-origin-when-cross-origin", style: styles.iframe })
-          : <WebView source={{ html, baseUrl: "https://www.youtube.com/" }} originWhitelist={["*"]} allowsFullscreenVideo javaScriptEnabled domStorageEnabled mediaPlaybackRequiresUserAction={false} thirdPartyCookiesEnabled setSupportMultipleWindows={false} style={styles.webview} />}
+          : <WebView source={{ html, baseUrl: `${EMBED_ORIGIN}/` }} originWhitelist={["*"]} allowsFullscreenVideo javaScriptEnabled domStorageEnabled mediaPlaybackRequiresUserAction={false} thirdPartyCookiesEnabled setSupportMultipleWindows={false} style={styles.webview} />}
       </View>
       <Pressable accessibilityRole="button" onPress={openExternal} style={({ pressed }) => [styles.externalButton, pressed && styles.pressed]}><MaterialIcons name="open-in-new" size={17} color={schoolColors.gold} /><Text style={styles.externalText}>إذا لم يعمل الفيديو، شاهده على YouTube</Text></Pressable>
     </View>
