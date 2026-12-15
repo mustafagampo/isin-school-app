@@ -14,6 +14,9 @@ import { useSchoolStyles } from "@/lib/school-theme";
 import { YouTubeVideoSection } from "@/components/youtube-video-section";
 import { FacebookPostSection } from "@/components/facebook-post-section";
 
+const BUS_FEES_LABEL = "تسديد أجور النقل";
+const BUS_FEES_URL = "https://isinschools.org/bus_transport_lookup.php";
+
 export default function HomeScreen() {
   const router = useRouter();
   const { content } = useAppContent();
@@ -44,7 +47,7 @@ export default function HomeScreen() {
         </Pressable>
         <View style={styles.quickHeader}><Text style={styles.quickTitle}>{content.homeServicesTitle}</Text><Text style={styles.quickCaption}>{content.homeServicesCaption}</Text></View>
         <View style={styles.quickGrid}>
-          <QuickAction styles={styles} icon="campaign" label={content.homeNewsCardLabel} onPress={() => openService(router, content.homeNewsCardEnabled, "/(tabs)/news", content.serviceClosedMessage)} />
+          <QuickAction styles={styles} icon="payments" label={content.homeNewsCardLabel === "آخر الأخبار" ? BUS_FEES_LABEL : content.homeNewsCardLabel} onPress={() => openService(router, content.homeNewsCardEnabled, { pathname: "/web", params: { title: BUS_FEES_LABEL, url: BUS_FEES_URL } }, content.serviceClosedMessage)} />
           <QuickAction styles={styles} icon="swap-horiz" label={content.transferCardLabel} onPress={() => openService(router, content.transferCardEnabled, "/student-transfer", content.serviceClosedMessage)} />
           <QuickAction styles={styles} icon="edit-note" label={content.homeRegistrationCardLabel} onPress={() => openService(router, content.homeRegistrationCardEnabled, "/register", content.serviceClosedMessage)} />
           <QuickAction styles={styles} icon="directions-bus" label={content.homeDriverCardLabel} onPress={() => openService(router, content.homeDriverCardEnabled, "/driver-registration", content.serviceClosedMessage)} />
@@ -61,7 +64,7 @@ export default function HomeScreen() {
   );
 }
 
-function openService(router: ReturnType<typeof useRouter>, enabled: string, route: string, message: string) {
+function openService(router: ReturnType<typeof useRouter>, enabled: string, route: string | { pathname: string; params: Record<string, string> }, message: string) {
   if (!isServiceCardEnabled(enabled)) {
     Alert.alert("الخدمة متوقفة", message || "الخدمة متوقفة حاليًا، يرجى التواصل مع إدارة المدرسة.");
     return;
