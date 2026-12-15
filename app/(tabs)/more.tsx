@@ -8,7 +8,6 @@ import { BrandMark, SchoolHeader, schoolColors, SectionCard } from "@/components
 import { ScreenContainer } from "@/components/screen-container";
 import { openSchoolSocial, schoolServiceUrls, type SocialPlatform } from "@/lib/school-services";
 import { useAppContent } from "@/lib/app-content-provider";
-import { openAdminDashboard } from "@/lib/admin-dashboard-url";
 import { useSchoolStyles } from "@/lib/school-theme";
 
 export default function MoreScreen() {
@@ -29,7 +28,7 @@ export default function MoreScreen() {
       <MenuRow styles={styles} icon="support-agent" label="الدعم الفني" onPress={() => router.push("/support" as never)} last />
     </SectionCard>
     <Text style={styles.groupTitle}>إعدادات التطبيق</Text>
-    <SectionCard style={styles.menu}><MenuRow styles={styles} icon="tune" label="الإعدادات" onPress={() => router.push("/settings" as never)} /><MenuRow styles={styles} icon="admin-panel-settings" label="Admin" onPress={() => { void openAdminDashboard(); }} last /></SectionCard>
+    <SectionCard style={styles.menu}><MenuRow styles={styles} icon="tune" label="الإعدادات" onPress={() => router.push("/settings" as never)} /><MenuRow styles={styles} icon="admin-panel-settings" label="Admin" onPress={() => router.push("/admin" as never)} last /></SectionCard>
     <Text style={[styles.groupTitle, styles.socialTitle]}>تابعوا المدرسة</Text>
     <View style={styles.socialRow}><SocialIcon styles={styles} icon="facebook-f" label="Facebook" platform="facebook" /><SocialIcon styles={styles} icon="instagram" label="Instagram" platform="instagram" /><SocialIcon styles={styles} icon="youtube" label="YouTube" platform="youtube" /><WebsiteIcon styles={styles} /></View>
     <Text style={styles.versionText}>إصدار التطبيق {version}</Text>
