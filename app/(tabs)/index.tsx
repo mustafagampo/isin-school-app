@@ -11,6 +11,7 @@ import { HomeBannerCarousel } from "@/components/home-banner-carousel";
 import { ContentNotificationDrawer } from "@/components/content-notification-drawer";
 import { useContentNotifications } from "@/lib/content-notifications-provider";
 import { useSchoolStyles } from "@/lib/school-theme";
+import { HomeHero } from "@/components/home-hero";
 import { YouTubeVideoSection } from "@/components/youtube-video-section";
 import { FacebookPostSection } from "@/components/facebook-post-section";
 
@@ -30,18 +31,7 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.homeHeader}><Pressable accessibilityRole="button" accessibilityLabel="الإشعارات" onPress={() => setNotificationsOpen(true)} style={({ pressed }) => [styles.bell, pressed && styles.pressed]}><MaterialIcons name="notifications-none" size={20} color={schoolColors.gold} />{unreadCount ? <View style={styles.badge}><Text style={styles.badgeText}>{unreadCount > 99 ? "99+" : unreadCount}</Text></View> : null}</Pressable><View style={styles.homeHeaderCopy}><Text style={styles.homeHeaderTitle}>{content.homeGreetingTitle}</Text><Text style={styles.homeHeaderSubtitle}>{content.homeSubtitle}</Text></View><View style={styles.homeBrand}><BrandMark /></View></View>
         <HomeBannerCarousel content={content} />
-        <View style={styles.hero}>
-          <View style={styles.heroSidebar}><Text style={styles.heroIndex}>01</Text></View>
-          <View style={styles.heroTop}>
-            <View style={styles.heroEmblem}><MaterialIcons name="menu-book" size={24} color={schoolColors.gold} /></View>
-            <View><Text style={styles.heroKicker}>دليل الأسرة المدرسي</Text><Text style={styles.heroChipText}>مدرسة إيسن الابتدائية</Text></View>
-          </View>
-          <Text style={styles.heroTitle}>{content.homeHeroTitle}</Text>
-          <Text style={styles.heroBody}>{content.homeHeroBody}</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.push("/register" as never)} style={({ pressed }) => [styles.heroAction, pressed && styles.pressed]}>
-            <MaterialIcons name="arrow-back" size={20} color={schoolColors.onGold} /><Text style={styles.heroActionText}>{content.homeRegisterAction}</Text>
-          </Pressable>
-        </View>
+        <HomeHero kicker="دليل الأسرة المدرسي" title={content.homeHeroTitle} body={content.homeHeroBody} action={content.homeRegisterAction} onPress={() => router.push("/register" as never)} />
         <Pressable accessibilityRole="button" onPress={() => router.push("/electronic-forms" as never)} style={({ pressed }) => [styles.formsButton, pressed && styles.pressed]}>
           <SectionCard style={styles.formsCard}><View style={styles.formsIcon}><MaterialIcons name="description" size={23} color={schoolColors.gold} /></View><Text style={styles.formsText}>{content.electronicFormsLabel}</Text><MaterialIcons name="chevron-left" size={22} color={schoolColors.gold} /></SectionCard>
         </Pressable>
