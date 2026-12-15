@@ -16,8 +16,8 @@ export function IsinTabBar({ state, descriptors, navigation }: BottomTabBarProps
           const descriptor = descriptors[route.key];
           const options = descriptor.options;
           const focused = state.index === index;
-          const iconColor = focused ? colors.gold : colors.ink;
-          const labelColor = colors.ink;
+          const iconColor = focused ? colors.onGold : colors.muted;
+          const labelColor = focused ? colors.ink : colors.muted;
           const label = typeof options.title === "string" ? options.title : route.name;
           const icon = options.tabBarIcon?.({ focused, color: iconColor, size: 22 });
           const onPress = () => {
@@ -37,8 +37,7 @@ export function IsinTabBar({ state, descriptors, navigation }: BottomTabBarProps
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
             >
               <View style={styles.iconSlot}>
-                <View style={styles.iconContent}>{icon}</View>
-                <View style={[styles.activeLine, { backgroundColor: colors.gold, opacity: focused ? 1 : 0 }]} />
+                <View style={[styles.iconContent, focused && { backgroundColor: colors.gold }]}>{icon}</View>
               </View>
               <Text numberOfLines={1} style={[styles.label, { color: labelColor }]}>{label}</Text>
             </Pressable>
@@ -81,17 +80,18 @@ const styles = StyleSheet.create({
   },
   iconSlot: {
     alignItems: "center",
-    height: 40,
-    justifyContent: "flex-end",
+    height: 34,
+    justifyContent: "center",
     marginBottom: 2,
     overflow: "visible",
     width: 60,
   },
   iconContent: {
     alignItems: "center",
-    height: 28,
+    borderRadius: 16,
+    height: 32,
     justifyContent: "center",
-    width: 48,
+    width: 58,
   },
   activeLine: {
     borderRadius: 3,
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     width: 23,
   },
   label: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: "800",
     maxWidth: "100%",
     textAlign: "center",

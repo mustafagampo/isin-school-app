@@ -1,5 +1,5 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { MaterialIcons } from "@/components/app-icon";
 import { schoolColors } from "@/components/school-ui";
 import { useSchoolColors, useSchoolStyles } from "@/lib/school-theme";
 

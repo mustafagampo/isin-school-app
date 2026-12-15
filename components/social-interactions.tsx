@@ -1,7 +1,8 @@
 import { useSchoolColors } from "@/lib/school-theme";
 import { useState } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
+import { FontAwesome } from "@expo/vector-icons";
+import { MaterialIcons } from "@/components/app-icon";
 import type { User } from "@/lib/_core/auth";
 import { startOAuthLogin } from "@/constants/oauth";
 import { trpc } from "@/lib/trpc";
@@ -46,12 +47,12 @@ const styles = StyleSheet.create({
   commentCount: { color: schoolColors.gold, fontSize: 10, fontWeight: "800" },
   commentNumber: { color: schoolColors.muted, fontSize: 10, fontWeight: "700" },
   comment: { backgroundColor: schoolColors.canvas, borderRadius: 10, gap: 2, paddingHorizontal: 9, paddingVertical: 6 },
-  author: { color: schoolColors.gold, fontSize: 10, fontWeight: "900", textAlign: "right" },
-  body: { color: schoolColors.white, fontSize: 11, lineHeight: 17, textAlign: "right" },
-  reply: { color: schoolColors.muted, fontSize: 9, textAlign: "right" },
+  author: { color: schoolColors.gold, fontSize: 10, fontWeight: "900", textAlign: "left" },
+  body: { color: schoolColors.white, fontSize: 11, lineHeight: 17, textAlign: "left" },
+  reply: { color: schoolColors.muted, fontSize: 9, textAlign: "left" },
   commentsModal: { backgroundColor: schoolColors.surface, borderColor: schoolColors.border, borderRadius: 24, borderWidth: 1, maxHeight: "78%", padding: 18, width: "100%" },
   modalHeader: { alignItems: "center", flexDirection: "row-reverse", justifyContent: "space-between", marginBottom: 14 },
-  modalSubtitle: { color: schoolColors.muted, fontSize: 10, marginTop: 3, textAlign: "right" },
+  modalSubtitle: { color: schoolColors.muted, fontSize: 10, marginTop: 3, textAlign: "left" },
   modalClose: { alignItems: "center", backgroundColor: schoolColors.canvas, borderRadius: 17, height: 34, justifyContent: "center", width: 34 },
   commentsList: { gap: 8, maxHeight: 300 },
   emptyComments: { color: schoolColors.muted, fontSize: 12, paddingVertical: 24, textAlign: "center" },

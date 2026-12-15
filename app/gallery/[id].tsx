@@ -1,5 +1,5 @@
 import { Alert, FlatList, Image, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@/components/app-icon";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { File, Paths } from "expo-file-system";

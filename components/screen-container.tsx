@@ -3,6 +3,7 @@ import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { cn } from "@/lib/utils";
 import { useColors } from "@/hooks/use-colors";
+import { ScreenBackdrop } from "@/components/screen-backdrop";
 
 export interface ScreenContainerProps extends ViewProps {
   /**
@@ -59,6 +60,7 @@ export function ScreenContainer({
       )}
       {...props}
     >
+      <ScreenBackdrop />
       <SafeAreaView
         edges={edges}
         className={cn("flex-1", safeAreaClassName)}

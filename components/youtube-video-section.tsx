@@ -1,7 +1,7 @@
 import { createElement, useState } from "react";
 import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
-import { MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@/components/app-icon";
 import { trpc } from "@/lib/trpc";
 import { schoolColors } from "@/components/school-ui";
 import type { YouTubeVideo } from "@/server/youtube";
@@ -75,8 +75,8 @@ function formatDate(value: string) {
 const styles = StyleSheet.create({
   section: { gap: 12, marginTop: 28 },
   heading: { alignItems: "flex-end", gap: 3 },
-  title: { color: schoolColors.gold, fontSize: 20, fontWeight: "900", textAlign: "right" },
-  caption: { color: schoolColors.muted, fontSize: 11, fontWeight: "700", textAlign: "right" },
+  title: { color: schoolColors.gold, fontSize: 20, fontWeight: "900", textAlign: "left" },
+  caption: { color: schoolColors.muted, fontSize: 11, fontWeight: "700", textAlign: "left" },
   loading: { alignItems: "center", backgroundColor: schoolColors.surface, borderColor: schoolColors.border, borderRadius: 18, borderWidth: 1, gap: 8, padding: 24 },
   muted: { color: schoolColors.muted, fontSize: 12, textAlign: "center" },
   grid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 10 },
@@ -85,11 +85,11 @@ const styles = StyleSheet.create({
   thumbnailWrap: { height: 108, position: "relative", width: "100%" },
   thumbnail: { height: "100%", width: "100%" },
   play: { alignItems: "center", backgroundColor: schoolColors.gold, borderRadius: 22, bottom: 8, height: 36, justifyContent: "center", left: 8, position: "absolute", width: 36 },
-  videoTitle: { color: schoolColors.white, fontSize: 12, fontWeight: "900", lineHeight: 18, marginHorizontal: 10, marginTop: 8, minHeight: 36, textAlign: "right" },
-  date: { color: schoolColors.muted, fontSize: 10, marginHorizontal: 10, marginTop: 4, textAlign: "right" },
+  videoTitle: { color: schoolColors.white, fontSize: 12, fontWeight: "900", lineHeight: 18, marginHorizontal: 10, marginTop: 8, minHeight: 36, textAlign: "left" },
+  date: { color: schoolColors.muted, fontSize: 10, marginHorizontal: 10, marginTop: 4, textAlign: "left" },
   playerCard: { backgroundColor: schoolColors.surface, borderColor: schoolColors.gold, borderRadius: 18, borderWidth: 1, overflow: "hidden" },
   playerHeader: { alignItems: "center", flexDirection: "row-reverse", gap: 8, justifyContent: "space-between", minHeight: 48, paddingHorizontal: 12 },
-  playerTitle: { color: schoolColors.white, flex: 1, fontSize: 13, fontWeight: "900", textAlign: "right" },
+  playerTitle: { color: schoolColors.white, flex: 1, fontSize: 13, fontWeight: "900", textAlign: "left" },
   close: { alignItems: "center", height: 34, justifyContent: "center", width: 34 },
   playerFrame: { backgroundColor: "#000", aspectRatio: 16 / 9, width: "100%" },
   webview: { flex: 1 },

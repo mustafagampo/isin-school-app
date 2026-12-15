@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@/components/app-icon";
 import Svg, { Circle, Defs, LinearGradient, Path, Pattern, Rect, Stop } from "react-native-svg";
 
 // بطاقة العلامة الرئيسية: تبقى كحلية بالوضعين النهاري والليلي مثل بطاقات التطبيقات المصرفية.

@@ -31,8 +31,8 @@ function formatDate(value: string) {
 const styles = StyleSheet.create({
   section: { gap: 12, marginTop: 28 },
   heading: { alignItems: "flex-end", gap: 3 },
-  title: { color: schoolColors.gold, fontSize: 20, fontWeight: "900", textAlign: "right" },
-  caption: { color: schoolColors.muted, fontSize: 11, fontWeight: "700", textAlign: "right" },
+  title: { color: schoolColors.gold, fontSize: 20, fontWeight: "900", textAlign: "left" },
+  caption: { color: schoolColors.muted, fontSize: 11, fontWeight: "700", textAlign: "left" },
   loading: { alignItems: "center", backgroundColor: schoolColors.surface, borderColor: schoolColors.border, borderRadius: 18, borderWidth: 1, gap: 8, padding: 24 },
   muted: { color: schoolColors.muted, fontSize: 12, textAlign: "center" },
   list: { gap: 12 },
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   videoFrame: { backgroundColor: "#000", borderRadius: 13, height: 210, overflow: "hidden", width: "100%" },
   video: { flex: 1 },
   copy: { gap: 4, paddingHorizontal: 3, paddingTop: 9 },
-  message: { color: schoolColors.white, fontSize: 13, lineHeight: 21, textAlign: "right" },
-  messageMuted: { color: schoolColors.muted, fontSize: 12, textAlign: "right" },
-  date: { color: schoolColors.muted, fontSize: 10, textAlign: "right" },
+  message: { color: schoolColors.white, fontSize: 13, lineHeight: 21, textAlign: "left" },
+  messageMuted: { color: schoolColors.muted, fontSize: 12, textAlign: "left" },
+  date: { color: schoolColors.muted, fontSize: 10, textAlign: "left" },
 });
