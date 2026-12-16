@@ -41,7 +41,7 @@ const env = {
 
 // الإشعارات على أندرويد تحتاج ملف Firebase (google-services.json) ومعرّف مشروع Expo.
 const googleServicesFile = fs.existsSync("./google-services.json") ? "./google-services.json" : undefined;
-const easProjectId = (process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? "113aa632-b177-4e49-856d-9d9f458d37f1").trim();
+const easProjectId = (process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? "6a004438-bc3f-4f2f-8f79-d1c47b8cbf6e").trim();
 
 const config: ExpoConfig = {
   name: env.appName,

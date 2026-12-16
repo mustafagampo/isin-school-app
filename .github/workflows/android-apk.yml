@@ -13,7 +13,7 @@ jobs:
       EXPO_PUBLIC_API_BASE_URL: ${{ vars.API_BASE_URL || 'https://isinschool-acmgzydv.manus.space' }}
       EXPO_PUBLIC_APP_ID: ${{ vars.EXPO_PUBLIC_APP_ID || 'ACmgZyDVFv2u4EcL3EUFTu' }}
       EXPO_PUBLIC_OAUTH_PORTAL_URL: ${{ vars.EXPO_PUBLIC_OAUTH_PORTAL_URL || 'https://manus.im' }}
-      EXPO_PUBLIC_EAS_PROJECT_ID: ${{ vars.EXPO_PUBLIC_EAS_PROJECT_ID || '113aa632-b177-4e49-856d-9d9f458d37f1' }}
+      EXPO_PUBLIC_EAS_PROJECT_ID: ${{ vars.EXPO_PUBLIC_EAS_PROJECT_ID || '6a004438-bc3f-4f2f-8f79-d1c47b8cbf6e' }}
       EXPO_PUBLIC_OAUTH_SERVER_URL: ${{ vars.EXPO_PUBLIC_OAUTH_SERVER_URL || 'https://api.manus.im' }}
     steps:
       - uses: actions/checkout@v4
