@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
 import Constants from "expo-constants";
 import * as IntentLauncher from "expo-intent-launcher";
 import * as Notifications from "expo-notifications";
@@ -125,6 +125,7 @@ export default function SettingsScreen() {
             </View>
           </View>
           {pushStatus.state === "error" ? <Text style={[styles.text, { color: colors.red }]}>{`تعذر ربط هذا الهاتف بإشعارات المدرسة: ${pushStatus.reason}`}</Text> : pushStatus.state === "ok" ? <Text style={[styles.text, { color: colors.green }]}>هذا الهاتف مرتبط بإشعارات المدرسة.</Text> : null}
+          {pushStatus.token ? <SmallButton label="مشاركة رمز الجهاز (للفحص)" icon="share" onPress={() => void Share.share({ message: pushStatus.token ?? "" })} /> : null}
           <View style={styles.buttonRow}>
             {!notificationsOn && permission !== "unknown" ? <SmallButton label="تفعيل الإشعارات" icon="notifications" onPress={() => void enableNotifications()} primary /> : null}
             <SmallButton label="إعدادات إشعارات النظام" icon="settings" onPress={() => void openSystemNotificationSettings()} />

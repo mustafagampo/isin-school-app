@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type PushStatus = { state: "idle" | "working" | "ok" | "error"; reason: string };
+export type PushStatus = { state: "idle" | "working" | "ok" | "error"; reason: string; token?: string };
 
 let current: PushStatus = { state: "idle", reason: "" };
 const listeners = new Set<(status: PushStatus) => void>();
