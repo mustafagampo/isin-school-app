@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Image, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSchoolColors } from "@/lib/school-theme";
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -104,7 +104,6 @@ export function WelcomeSplash({ onFinish }: { onFinish: () => void }) {
       </View>
       <Animated.View style={[styles.footer, footerStyle]}>
         <View style={styles.track}><Animated.View style={[styles.fill, barStyle]} /></View>
-        <Text style={styles.footerText}>صُمم بواسطة شركة سومر تك</Text>
       </Animated.View>
     </Animated.View>
   );
@@ -121,7 +120,6 @@ const styles = StyleSheet.create({
   line: { backgroundColor: GOLD, borderRadius: 3, height: 3, marginVertical: 10 },
   subtitle: { color: GOLD, fontSize: 17, fontWeight: "700", letterSpacing: 1, textAlign: "center" },
   footer: { alignItems: "center", bottom: 48, position: "absolute", width: "100%" },
-  track: { backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 3, height: 3, marginBottom: 14, overflow: "hidden", width: 120 },
+  track: { backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 3, height: 3, overflow: "hidden", width: 120 },
   fill: { backgroundColor: GOLD, height: 3 },
-  footerText: { color: "#9FB3C8", fontSize: 12, fontWeight: "700", textAlign: "center" },
 });

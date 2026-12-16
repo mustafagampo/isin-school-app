@@ -10,6 +10,7 @@ import { Image } from "expo-image";
 import * as Notifications from "expo-notifications";
 import "@/lib/_core/nativewind-pressable";
 import { ThemeProvider, useThemeContext } from "@/lib/theme-provider";
+import { useSchoolColors } from "@/lib/school-theme";
 import { InteractionSettingsProvider } from "@/lib/interaction-settings-provider";
 import { AppContentProvider } from "@/lib/app-content-provider";
 import { NotificationPreferencesProvider } from "@/lib/notification-preferences";
@@ -95,6 +96,25 @@ function GalleryPreloader() {
   return null;
 }
 
+/** مكدس الصفحات: انزلاق جانبي باتجاه يناسب العربية (الصفحة الجديدة تدخل من اليسار)، وخلفية ثابتة تمنع الوميض. */
+function AppStack({ children }: { children: React.ReactNode }) {
+  const colors = useSchoolColors();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: I18nManager.isRTL ? "slide_from_left" : "slide_from_right",
+        animationDuration: 300,
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true,
+        contentStyle: { backgroundColor: colors.canvas },
+      }}
+    >
+      {children}
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   useNotificationObserver();
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(true);
@@ -164,7 +184,7 @@ export default function RootLayout() {
           {/* Default to hiding native headers so raw route segments don't appear (e.g. "(tabs)", "products/[id]"). */}
           {/* If a screen needs the native header, explicitly enable it and set a human title via Stack.Screen options. */}
           {/* in order for ios apps tab switching to work properly, use presentation: "fullScreenModal" for login page, whenever you decide to use presentation: "modal*/}
-          <Stack screenOptions={{ headerShown: false }}>
+          <AppStack>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="register" />
             <Stack.Screen name="news/[id]" />
@@ -188,7 +208,7 @@ export default function RootLayout() {
             <Stack.Screen name="notification-history" />
             <Stack.Screen name="social-moderation" />
             <Stack.Screen name="oauth/callback" />
-          </Stack>
+          </AppStack>
           <ThemedStatusBar />
           {showWelcomeSplash && !isAdminDashboardRoute ? <WelcomeSplash onFinish={hideWelcomeSplash} /> : null}
           </ContentNotificationsProvider>
