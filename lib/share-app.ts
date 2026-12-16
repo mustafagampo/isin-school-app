@@ -7,26 +7,48 @@ export const DEFAULT_APK_URL = "https://github.com/mustafagampo/isin-school-app/
 
 export type ShareApkResult = "shared" | "link-shared" | "cancelled";
 
+const APK_CACHE_MAX_AGE_SECONDS = 48 * 60 * 60;
+let pending: { url: string; promise: Promise<string | null> } | null = null;
+
+function apkTarget() { return `${FileSystem.cacheDirectory ?? ""}isin-school.apk`; }
+
+/** يجهّز ملف APK مسبقاً في الخلفية حتى تكون المشاركة لاحقاً فورية. */
+export function prepareAppApk(url: string): Promise<string | null> {
+  if (Platform.OS !== "android") return Promise.resolve(null);
+  if (pending?.url === url) return pending.promise;
+  const promise = (async () => {
+    try {
+      const target = apkTarget();
+      const info = await FileSystem.getInfoAsync(target);
+      const age = info.exists && info.modificationTime ? Date.now() / 1000 - info.modificationTime : Infinity;
+      if (info.exists && info.size > 1_000_000 && age < APK_CACHE_MAX_AGE_SECONDS) return target;
+      await FileSystem.deleteAsync(target, { idempotent: true });
+      const download = await FileSystem.createDownloadResumable(url, target).downloadAsync();
+      if (!download || download.status >= 400) throw new Error("download failed");
+      return download.uri;
+    } catch {
+      pending = null;
+      return null;
+    }
+  })();
+  pending = { url, promise };
+  return promise;
+}
+
 /**
- * ينزّل ملف APK إلى ذاكرة الجهاز المؤقتة ثم يفتح قائمة المشاركة (واتساب، بلوتوث، وغيرها).
+ * يشارك ملف APK مباشرة (واتساب، بلوتوث، وغيرها). إن كان الملف مجهزاً تظهر قائمة المشاركة فوراً.
  * إن تعذّر التنزيل أو المشاركة كملف، يشارك رابط التنزيل نصاً بدلاً منه.
  */
-export async function shareAppApk(url: string, onProgress?: (fraction: number) => void): Promise<ShareApkResult> {
+export async function shareAppApk(url: string): Promise<ShareApkResult> {
   const message = `حمّل تطبيق مدرسة إيسن الابتدائية:\n${url}`;
   if (Platform.OS !== "android") {
     const result = await Share.share({ message });
     return result.action === Share.dismissedAction ? "cancelled" : "link-shared";
   }
   try {
-    const target = `${FileSystem.cacheDirectory ?? ""}isin-school.apk`;
-    await FileSystem.deleteAsync(target, { idempotent: true });
-    const task = FileSystem.createDownloadResumable(url, target, {}, (progress) => {
-      if (progress.totalBytesExpectedToWrite > 0) onProgress?.(progress.totalBytesWritten / progress.totalBytesExpectedToWrite);
-    });
-    const download = await task.downloadAsync();
-    if (!download || download.status >= 400) throw new Error("download failed");
-    if (!(await Sharing.isAvailableAsync())) throw new Error("sharing unavailable");
-    await Sharing.shareAsync(download.uri, { mimeType: "application/vnd.android.package-archive", dialogTitle: "مشاركة تطبيق مدرسة إيسن", UTI: "public.item" });
+    const uri = await prepareAppApk(url);
+    if (!uri || !(await Sharing.isAvailableAsync())) throw new Error("not ready");
+    await Sharing.shareAsync(uri, { mimeType: "application/vnd.android.package-archive", dialogTitle: "مشاركة تطبيق مدرسة إيسن", UTI: "public.item" });
     return "shared";
   } catch {
     const result = await Share.share({ message });

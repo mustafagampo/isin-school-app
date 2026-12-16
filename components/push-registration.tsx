@@ -25,7 +25,7 @@ export function PushRegistration() {
       const token = (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data;
       if (!token) throw new Error("لم يصدر رمز إشعار.");
       await mutateAsync({ expoPushToken: token, platform: Platform.OS as "android" | "ios" });
-      setPushStatus({ state: "ok", reason: "", token });
+      setPushStatus({ state: "ok", reason: "" });
     } catch (error) {
       setPushStatus({ state: "error", reason: explainPushError(error) });
     }

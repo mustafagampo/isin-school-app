@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
+import * as Notifications from "expo-notifications";
+import { AppState, Platform } from "react-native";
 import { PropsWithChildren, createContext, useContext, useEffect, useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { buildContentNotifications, buildUpdateNotification, type ContentNotification } from "@/lib/content-notifications";
@@ -12,6 +14,20 @@ type NotificationContextValue = { notifications: ContentNotification[]; unreadCo
 const ContentNotificationContext = createContext<NotificationContextValue | null>(null);
 const STORAGE_KEY = "isin-school-content-notification-read-ids";
 const DISMISSED_STORAGE_KEY = "isin-school-content-notification-dismissed-ids";
+const PUSH_STORAGE_KEY = "isin-school-received-push-notifications";
+
+type StoredPush = { id: string; title: string; subtitle: string; route: string; imageUrl: string | null; at: number };
+
+function toStoredPush(notification: Notifications.Notification): StoredPush | null {
+  const content = notification.request.content;
+  const body = (content.body ?? "").trim();
+  if (!body) return null;
+  const data = content.data as { url?: unknown; image?: unknown } | null | undefined;
+  const url = typeof data?.url === "string" && data.url.startsWith("/") ? data.url : "/(tabs)";
+  const at = typeof notification.date === "number" ? notification.date : Date.now();
+  const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(at));
+  return { id: `push-${notification.request.identifier}`, title: body, subtitle: `إشعار من المدرسة · ${when}`, route: url, imageUrl: null, at };
+}
 
 export function ContentNotificationsProvider({ children }: PropsWithChildren) {
   const { content } = useAppContent();
@@ -21,6 +37,7 @@ export function ContentNotificationsProvider({ children }: PropsWithChildren) {
   const { mutate: syncContentNotifications } = trpc.school.syncContentNotifications.useMutation();
   const [readIds, setReadIds] = useState<string[]>([]);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+  const [pushItems, setPushItems] = useState<StoredPush[]>([]);
   const [deferredUpdateVersion, setDeferredUpdateVersion] = useState("");
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -35,12 +52,28 @@ export function ContentNotificationsProvider({ children }: PropsWithChildren) {
   }, [content, installedVersion, latestVersion]);
   const notifications = useMemo(() => {
     const updateNotification = buildUpdateNotification(update);
-    return [...(updateNotification ? [updateNotification] : []), ...buildContentNotifications(news.data ?? [], albums.data ?? [])].filter((item) => !dismissedIds.includes(item.id)).filter((item) => item.type === "update" ? preferences.update || Boolean(update?.required) : item.type === "news" ? preferences.news : preferences.gallery);
-  }, [news.data, albums.data, dismissedIds, update, preferences]);
+    const pushNotifications = [...pushItems].sort((a, b) => b.at - a.at).map<ContentNotification>((item) => ({ id: item.id, type: "push", title: item.title, subtitle: item.subtitle, route: item.route, imageUrl: item.imageUrl }));
+    return [...(updateNotification ? [updateNotification] : []), ...pushNotifications, ...buildContentNotifications(news.data ?? [], albums.data ?? [])].filter((item) => !dismissedIds.includes(item.id)).filter((item) => item.type === "update" ? preferences.update || Boolean(update?.required) : item.type === "gallery" ? preferences.gallery : preferences.news);
+  }, [news.data, albums.data, dismissedIds, update, preferences, pushItems]);
 
-  useEffect(() => { Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(DISMISSED_STORAGE_KEY)]).then(([read, dismissed]) => { setReadIds(read ? JSON.parse(read) : []); setDismissedIds(dismissed ? JSON.parse(dismissed) : []); }).catch(() => undefined).finally(() => setHydrated(true)); }, []);
+  useEffect(() => { Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(DISMISSED_STORAGE_KEY), AsyncStorage.getItem(PUSH_STORAGE_KEY)]).then(([read, dismissed, pushes]) => { setReadIds(read ? JSON.parse(read) : []); setDismissedIds(dismissed ? JSON.parse(dismissed) : []); setPushItems(pushes ? JSON.parse(pushes) : []); }).catch(() => undefined).finally(() => setHydrated(true)); }, []);
   useEffect(() => { if (hydrated) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(readIds.slice(0, 100))).catch(() => undefined); }, [hydrated, readIds]);
   useEffect(() => { if (hydrated) AsyncStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify(dismissedIds.slice(0, 100))).catch(() => undefined); }, [hydrated, dismissedIds]);
+  useEffect(() => { if (hydrated) AsyncStorage.setItem(PUSH_STORAGE_KEY, JSON.stringify(pushItems.slice(0, 60))).catch(() => undefined); }, [hydrated, pushItems]);
+  useEffect(() => {
+    if (!hydrated || Platform.OS === "web") return;
+    const addPush = (notification: Notifications.Notification) => {
+      const item = toStoredPush(notification);
+      if (item) setPushItems((current) => current.some((existing) => existing.id === item.id) ? current : [item, ...current].slice(0, 60));
+    };
+    // إشعارات وصلت والتطبيق مغلق وما زالت في شريط الإشعارات.
+    const importPresented = () => { Notifications.getPresentedNotificationsAsync().then((list) => list.forEach(addPush)).catch(() => undefined); };
+    importPresented();
+    const received = Notifications.addNotificationReceivedListener(addPush);
+    const response = Notifications.addNotificationResponseReceivedListener((result) => addPush(result.notification));
+    const appState = AppState.addEventListener("change", (state) => { if (state === "active") importPresented(); });
+    return () => { received.remove(); response.remove(); appState.remove(); };
+  }, [hydrated]);
   useEffect(() => { if (hydrated && update && (update.required || deferredUpdateVersion !== update.version)) setUpdateModalVisible(true); }, [hydrated, update, deferredUpdateVersion]);
   useEffect(() => {
     const sync = () => syncContentNotifications(undefined, { onError: () => undefined });

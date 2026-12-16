@@ -1,4 +1,4 @@
-export type ContentNotification = { id: string; type: "news" | "gallery" | "update"; title: string; subtitle: string; route: string; imageUrl: string | null };
+export type ContentNotification = { id: string; type: "news" | "gallery" | "update" | "push"; title: string; subtitle: string; route: string; imageUrl: string | null };
 type NewsItem = { id: string; title: string; date: string; imageUrl: string | null };
 type AlbumItem = { id: string; title: string; category: string; imageUrl: string | null };
 

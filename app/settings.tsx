@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import Constants from "expo-constants";
 import * as IntentLauncher from "expo-intent-launcher";
 import * as Notifications from "expo-notifications";
@@ -13,7 +13,7 @@ import { useContentNotifications } from "@/lib/content-notifications-provider";
 import { useNotificationPreferences } from "@/lib/notification-preferences";
 import { usePushStatus } from "@/lib/push-status";
 import { isVersionOlder } from "@/lib/app-update";
-import { DEFAULT_APK_URL, shareAppApk } from "@/lib/share-app";
+import { DEFAULT_APK_URL, prepareAppApk, shareAppApk } from "@/lib/share-app";
 import { useThemeContext, type ThemeChoice } from "@/lib/theme-provider";
 import { useSchoolColors } from "@/lib/school-theme";
 
@@ -38,7 +38,6 @@ export default function SettingsScreen() {
   const [permission, setPermission] = useState<PermissionState>("unknown");
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>("idle");
   const [sharing, setSharing] = useState(false);
-  const [progress, setProgress] = useState(0);
   const installedVersion = Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? "1.0.0";
 
   const readPermission = useCallback(async () => {
@@ -92,12 +91,15 @@ export default function SettingsScreen() {
     }
   };
 
+  const apkUrl = content.directDownloadUpdateUrl.trim() || DEFAULT_APK_URL;
+  // نجهّز الملف أول ما تفتح الصفحة، فتظهر قائمة المشاركة فوراً عند الضغط.
+  useEffect(() => { void prepareAppApk(apkUrl); }, [apkUrl]);
+
   const shareApp = async () => {
     if (Platform.OS === "web") { Alert.alert("المشاركة متاحة على الهاتف", "افتح التطبيق على هاتف أندرويد لمشاركة ملف التثبيت."); return; }
     setSharing(true);
-    setProgress(0);
     try {
-      await shareAppApk(content.directDownloadUpdateUrl.trim() || DEFAULT_APK_URL, setProgress);
+      await shareAppApk(apkUrl);
     } catch {
       Alert.alert("تعذرت المشاركة", "تحقق من اتصال الإنترنت ثم حاول مجدداً.");
     } finally {
@@ -125,7 +127,6 @@ export default function SettingsScreen() {
             </View>
           </View>
           {pushStatus.state === "error" ? <Text style={[styles.text, { color: colors.red }]}>{`تعذر ربط هذا الهاتف بإشعارات المدرسة: ${pushStatus.reason}`}</Text> : pushStatus.state === "ok" ? <Text style={[styles.text, { color: colors.green }]}>هذا الهاتف مرتبط بإشعارات المدرسة.</Text> : null}
-          {pushStatus.token ? <SmallButton label="مشاركة رمز الجهاز (للفحص)" icon="share" onPress={() => void Share.share({ message: pushStatus.token ?? "" })} /> : null}
           <View style={styles.buttonRow}>
             {!notificationsOn && permission !== "unknown" ? <SmallButton label="تفعيل الإشعارات" icon="notifications" onPress={() => void enableNotifications()} primary /> : null}
             <SmallButton label="إعدادات إشعارات النظام" icon="settings" onPress={() => void openSystemNotificationSettings()} />
@@ -174,7 +175,7 @@ export default function SettingsScreen() {
           </View>
           <View style={styles.buttonRow}>
             <SmallButton label={updateStatus === "checking" ? "جاري التحقق..." : "التحقق من تحديث"} icon="refresh" onPress={() => void checkForUpdate()} disabled={updateStatus === "checking"} primary />
-            <SmallButton label={sharing ? `جاري التجهيز ${Math.round(progress * 100)}%` : "مشاركة التطبيق"} icon="share" onPress={() => void shareApp()} disabled={sharing} loading={sharing} />
+            <SmallButton label="مشاركة التطبيق" icon="share" onPress={() => void shareApp()} disabled={sharing} loading={sharing} />
           </View>
           <Text style={[styles.hint, { color: colors.muted }]}>تُرسل نسخة التطبيق كملف APK إلى واتساب أو البلوتوث أو أي تطبيق آخر تختاره.</Text>
         </SectionCard>
