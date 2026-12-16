@@ -4,12 +4,12 @@ import { useThemeContext } from "@/lib/theme-provider";
 
 /** لوحة ألوان الوضع الداكن، مع دلالات واضحة لكل سطح ونوع نص. */
 export const darkSchoolColors = {
-  onGold: "#061A32", navy: "#061A31", blue: "#F4D269", gold: "#F4D269", ink: "#F6FAFF", muted: "#C8D5E5", canvas: "#061A31", surface: "#0E2946", border: "#294766", white: "#F6FAFF", onDark: "#FFFFFF", green: "#72D69B", red: "#FF9AA2", paleBlue: "#153958", paleGold: "#4D421C", input: "#0B2440", placeholder: "#AFC1D6", imageText: "#FFFFFF",
+  onGold: "#061A32", goldFill: "#F4D269", navy: "#061A31", blue: "#F4D269", gold: "#F4D269", ink: "#F6FAFF", muted: "#C8D5E5", canvas: "#061A31", surface: "#0E2946", border: "#294766", white: "#F6FAFF", onDark: "#FFFFFF", green: "#72D69B", red: "#FF9AA2", paleBlue: "#153958", paleGold: "#4D421C", input: "#0B2440", placeholder: "#AFC1D6", imageText: "#FFFFFF",
 } as const;
 
 /** لوحة ألوان الوضع النهاري، مع نصوص داكنة كافية التباين على الأسطح الفاتحة. */
 export const lightSchoolColors = {
-  onGold: "#FFFFFF", navy: "#061A31", blue: "#1F2937", gold: "#805F00", ink: "#111111", muted: "#4B5563", canvas: "#FFFFFF", surface: "#FFFFFF", border: "#D7DCE3", white: "#111111", onDark: "#FFFFFF", green: "#176C43", red: "#B83F52", paleBlue: "#F3F4F6", paleGold: "#FFF8E1", input: "#FFFFFF", placeholder: "#6B7280", imageText: "#FFFFFF",
+  onGold: "#231800", goldFill: "#F3BE3A", navy: "#061A31", blue: "#1B4F8F", gold: "#8A6100", ink: "#0F1B2D", muted: "#4A5A70", canvas: "#F4F7FB", surface: "#FFFFFF", border: "#D3DDEA", white: "#0F1B2D", onDark: "#FFFFFF", green: "#176C43", red: "#B83F52", paleBlue: "#E6EEF8", paleGold: "#FFF1CC", input: "#F4F7FB", placeholder: "#64748B", imageText: "#FFFFFF",
 } as const;
 
 export type SchoolColors = { [Key in keyof typeof darkSchoolColors]: string };
@@ -50,6 +50,7 @@ function resolveSemanticColor(value: string, property: string, palette: SchoolCo
   // الكحلي وخلفية الصفحة قيمتهما واحدة في الوضع الداكن، فالخلفية تتبع خلفية السمة.
   if (token === "navy" && property === "backgroundColor") return palette.canvas;
   if (token === "navy" && TEXT_PROPERTIES.has(property)) return palette.ink;
+  if (token === "gold" && property === "backgroundColor") return palette.goldFill;
   return token ? palette[token] : value;
 }
 

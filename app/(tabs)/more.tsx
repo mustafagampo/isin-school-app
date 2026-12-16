@@ -1,7 +1,6 @@
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { MaterialIcons } from "@/components/app-icon";
-import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { BrandMark, SchoolHeader, schoolColors, SectionCard } from "@/components/school-ui";
@@ -13,7 +12,6 @@ import { useSchoolStyles } from "@/lib/school-theme";
 export default function MoreScreen() {
   const router = useRouter();
   const { content } = useAppContent();
-  const version = Constants.expoConfig?.version ?? "1.0.0";
   const styles = useSchoolStyles(baseStyles);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
 
@@ -31,7 +29,6 @@ export default function MoreScreen() {
     <SectionCard style={styles.menu}><MenuRow styles={styles} icon="tune" label="الإعدادات" onPress={() => router.push("/settings" as never)} /><MenuRow styles={styles} icon="admin-panel-settings" label="Admin" onPress={() => router.push("/admin" as never)} last /></SectionCard>
     <Text style={[styles.groupTitle, styles.socialTitle]}>تابعوا المدرسة</Text>
     <View style={styles.socialRow}><SocialIcon styles={styles} icon="facebook-f" label="Facebook" platform="facebook" /><SocialIcon styles={styles} icon="instagram" label="Instagram" platform="instagram" /><SocialIcon styles={styles} icon="youtube" label="YouTube" platform="youtube" /><WebsiteIcon styles={styles} /></View>
-    <Text style={styles.versionText}>إصدار التطبيق {version}</Text>
     <Pressable accessibilityRole="link" onPress={() => Linking.openURL("https://wa.me/9647817207894")} style={({ pressed }) => [styles.credit, pressed && styles.pressed]}><Text style={styles.creditText}>{content.moreFooterCredit}</Text></Pressable>
   </ScrollView><WhatsAppModal visible={whatsappOpen} styles={styles} onClose={() => setWhatsappOpen(false)} /></ScreenContainer>;
 }

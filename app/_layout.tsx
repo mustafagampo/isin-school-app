@@ -12,6 +12,7 @@ import "@/lib/_core/nativewind-pressable";
 import { ThemeProvider, useThemeContext } from "@/lib/theme-provider";
 import { InteractionSettingsProvider } from "@/lib/interaction-settings-provider";
 import { AppContentProvider } from "@/lib/app-content-provider";
+import { NotificationPreferencesProvider } from "@/lib/notification-preferences";
 import { ContentNotificationsProvider } from "@/lib/content-notifications-provider";
 import { WelcomeSplash } from "@/components/welcome-splash";
 import { PushRegistration } from "@/components/push-registration";
@@ -155,6 +156,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <InteractionSettingsProvider>
           <AppContentProvider>
+          <NotificationPreferencesProvider>
           <ContentNotificationsProvider>
           {!isAdminDashboardRoute ? <PushRegistration /> : null}
           {!isAdminDashboardRoute ? <RequiredUpdateModal /> : null}
@@ -178,6 +180,9 @@ export default function RootLayout() {
             <Stack.Screen name="student-transfer" />
             <Stack.Screen name="electronic-forms" />
             <Stack.Screen name="settings" />
+            <Stack.Screen name="about" />
+            <Stack.Screen name="privacy" />
+            <Stack.Screen name="terms" />
             <Stack.Screen name="app-control" />
             <Stack.Screen name="admin-dashboard" />
             <Stack.Screen name="notification-history" />
@@ -187,6 +192,7 @@ export default function RootLayout() {
           <ThemedStatusBar />
           {showWelcomeSplash && !isAdminDashboardRoute ? <WelcomeSplash onFinish={hideWelcomeSplash} /> : null}
           </ContentNotificationsProvider>
+          </NotificationPreferencesProvider>
           </AppContentProvider>
           </InteractionSettingsProvider>
         </QueryClientProvider>

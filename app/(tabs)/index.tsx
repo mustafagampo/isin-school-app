@@ -11,6 +11,7 @@ import { HomeBannerCarousel } from "@/components/home-banner-carousel";
 import { ContentNotificationDrawer } from "@/components/content-notification-drawer";
 import { useContentNotifications } from "@/lib/content-notifications-provider";
 import { useSchoolStyles } from "@/lib/school-theme";
+import { ServiceCard } from "@/components/service-card";
 import { HomeHero } from "@/components/home-hero";
 import { YouTubeVideoSection } from "@/components/youtube-video-section";
 import { FacebookPostSection } from "@/components/facebook-post-section";
@@ -37,12 +38,12 @@ export default function HomeScreen() {
         </Pressable>
         <View style={styles.quickHeader}><Text style={styles.quickTitle}>{content.homeServicesTitle}</Text><Text style={styles.quickCaption}>{content.homeServicesCaption}</Text></View>
         <View style={styles.quickGrid}>
-          <QuickAction styles={styles} icon="payments" label={content.homeNewsCardLabel === "آخر الأخبار" ? BUS_FEES_LABEL : content.homeNewsCardLabel} onPress={() => openService(router, content.homeNewsCardEnabled, { pathname: "/web", params: { title: BUS_FEES_LABEL, url: BUS_FEES_URL } }, content.serviceClosedMessage)} />
-          <QuickAction styles={styles} icon="swap-horiz" label={content.transferCardLabel} onPress={() => openService(router, content.transferCardEnabled, "/student-transfer", content.serviceClosedMessage)} />
-          <QuickAction styles={styles} icon="edit-note" label={content.homeRegistrationCardLabel} onPress={() => openService(router, content.homeRegistrationCardEnabled, "/register", content.serviceClosedMessage)} />
-          <QuickAction styles={styles} icon="directions-bus" label={content.homeDriverCardLabel} onPress={() => openService(router, content.homeDriverCardEnabled, "/driver-registration", content.serviceClosedMessage)} />
-          <QuickAction styles={styles} icon="route" label={content.homeTransportCardLabel} onPress={() => openService(router, content.homeTransportCardEnabled, "/bus-subscription", content.serviceClosedMessage)} />
-          <QuickAction styles={styles} icon="work-outline" label={content.homeJobsCardLabel} onPress={() => openService(router, content.homeJobsCardEnabled, "/jobs", content.serviceClosedMessage)} />
+          <ServiceCard variant="fees" icon="payments" label={content.homeNewsCardLabel === "آخر الأخبار" ? BUS_FEES_LABEL : content.homeNewsCardLabel} onPress={() => openService(router, content.homeNewsCardEnabled, { pathname: "/web", params: { title: BUS_FEES_LABEL, url: BUS_FEES_URL } }, content.serviceClosedMessage)} />
+          <ServiceCard variant="transfer" icon="swap-horiz" label={content.transferCardLabel} onPress={() => openService(router, content.transferCardEnabled, "/student-transfer", content.serviceClosedMessage)} />
+          <ServiceCard variant="register" icon="edit-note" label={content.homeRegistrationCardLabel} onPress={() => openService(router, content.homeRegistrationCardEnabled, "/register", content.serviceClosedMessage)} />
+          <ServiceCard variant="driver" icon="directions-bus" label={content.homeDriverCardLabel} onPress={() => openService(router, content.homeDriverCardEnabled, "/driver-registration", content.serviceClosedMessage)} />
+          <ServiceCard variant="route" icon="route" label={content.homeTransportCardLabel} onPress={() => openService(router, content.homeTransportCardEnabled, "/bus-subscription", content.serviceClosedMessage)} />
+          <ServiceCard variant="jobs" icon="work-outline" label={content.homeJobsCardLabel} onPress={() => openService(router, content.homeJobsCardEnabled, "/jobs", content.serviceClosedMessage)} />
         </View>
         <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{content.homeAnnouncementsTitle}</Text><Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/news" as never)}><Text style={styles.link}>{content.homeAnnouncementsAction}</Text></Pressable></View>
         {news.isLoading ? <EmptyState loading title="جاري تجهيز الأخبار" text="يتم جلب آخر الأخبار الرسمية من المدرسة." /> : news.data?.length ? <View style={styles.newsList}>{news.data.slice(0, 3).map((item: { id: string; title: string; date: string; imageUrl: string | null }) => <Pressable key={item.id} accessibilityRole="button" onPress={() => router.push(`/news/${item.id}` as never)} style={({ pressed }) => [pressed && styles.pressed]}><SectionCard style={styles.newsCard}><View style={styles.newsRow}><View style={styles.newsCopy}><Text numberOfLines={2} style={styles.newsTitle}>{item.title}</Text><Text style={styles.date}>{item.date || "إعلان رسمي"}</Text></View>{item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={styles.newsImage} /> : <View style={styles.newsFallback}><MaterialIcons name="campaign" size={26} color={schoolColors.gold} /></View>}</View></SectionCard></Pressable>)}</View> : <EmptyState title="لا تتوفر أخبار للعرض" text="تحقق من اتصال الإنترنت ثم حاول مجددًا." />}

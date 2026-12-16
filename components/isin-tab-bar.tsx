@@ -1,8 +1,38 @@
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSchoolColors } from "@/lib/school-theme";
+
+type ItemProps = { focused: boolean; label: string; renderIcon: (color: string) => React.ReactNode; onPress: () => void; onLongPress: () => void; accessibilityLabel?: string; active: string; inactive: string; ink: string };
+
+function TabItem({ focused, label, renderIcon, onPress, onLongPress, accessibilityLabel, active, inactive, ink }: ItemProps) {
+  const progress = useSharedValue(focused ? 1 : 0);
+  const bounce = useSharedValue(1);
+
+  useEffect(() => {
+    progress.value = withTiming(focused ? 1 : 0, { duration: 260 });
+    if (focused) bounce.value = withSequence(withTiming(0.82, { duration: 90 }), withSpring(1, { damping: 7, stiffness: 190 }));
+  }, [bounce, focused, progress]);
+
+  const iconStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -3 * progress.value }, { scale: (1 + 0.14 * progress.value) * bounce.value }] }));
+  const labelStyle = useAnimatedStyle(() => ({ color: interpolateColor(progress.value, [0, 1], [inactive, ink]), opacity: 0.78 + 0.22 * progress.value, transform: [{ translateY: -2 * progress.value }] }));
+  // لون الأيقونة نفسه ينتقل تدريجياً من الرمادي إلى الذهبي عبر طبقتين متراكبتين.
+  const baseIcon = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
+  const activeIcon = useAnimatedStyle(() => ({ opacity: progress.value }));
+
+  return (
+    <Pressable accessibilityRole="tab" accessibilityState={focused ? { selected: true } : {}} accessibilityLabel={accessibilityLabel} onPress={onPress} onLongPress={onLongPress} android_ripple={{ borderless: true, color: `${active}22`, radius: 34 }} style={styles.item}>
+      <Animated.View style={[styles.iconSlot, iconStyle]}>
+        <Animated.View style={[styles.layer, baseIcon]}>{renderIcon(inactive)}</Animated.View>
+        <Animated.View style={[styles.layer, activeIcon]}>{renderIcon(active)}</Animated.View>
+      </Animated.View>
+      <Animated.Text numberOfLines={1} style={[styles.label, labelStyle]}>{label}</Animated.Text>
+    </Pressable>
+  );
+}
 
 export function IsinTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const colors = useSchoolColors();
@@ -13,34 +43,26 @@ export function IsinTabBar({ state, descriptors, navigation }: BottomTabBarProps
     <View pointerEvents="box-none" style={[styles.shell, { bottom: 0, paddingBottom: bottomInset }]}>
       <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: `${colors.border}B8` }]}>
         {state.routes.map((route, index) => {
-          const descriptor = descriptors[route.key];
-          const options = descriptor.options;
+          const options = descriptors[route.key].options;
           const focused = state.index === index;
-          const iconColor = focused ? colors.onGold : colors.muted;
-          const labelColor = focused ? colors.ink : colors.muted;
           const label = typeof options.title === "string" ? options.title : route.name;
-          const icon = options.tabBarIcon?.({ focused, color: iconColor, size: 22 });
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
           };
-          const onLongPress = () => navigation.emit({ type: "tabLongPress", target: route.key });
-
           return (
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={focused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
+            <TabItem
               key={route.key}
+              focused={focused}
+              label={label}
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              renderIcon={(color) => options.tabBarIcon?.({ focused, color, size: 25 })}
               onPress={onPress}
-              onLongPress={onLongPress}
-              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-            >
-              <View style={styles.iconSlot}>
-                <View style={[styles.iconContent, focused && { backgroundColor: colors.gold }]}>{icon}</View>
-              </View>
-              <Text numberOfLines={1} style={[styles.label, { color: labelColor }]}>{label}</Text>
-            </Pressable>
+              onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
+              active={colors.gold}
+              inactive={colors.muted}
+              ink={colors.ink}
+            />
           );
         })}
       </View>
@@ -49,64 +71,10 @@ export function IsinTabBar({ state, descriptors, navigation }: BottomTabBarProps
 }
 
 const styles = StyleSheet.create({
-  shell: {
-    left: 0,
-    minHeight: 76,
-    paddingHorizontal: 16,
-    position: "absolute",
-    right: 0,
-    zIndex: 20,
-  },
-  bar: {
-    alignItems: "stretch",
-    borderRadius: 34,
-    borderWidth: 1,
-    elevation: 12,
-    flexDirection: "row",
-    height: 66,
-    overflow: "visible",
-    paddingHorizontal: 8,
-    shadowColor: "#000",
-    shadowOffset: { height: 5, width: 0 },
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
-  },
-  item: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "flex-end",
-    minWidth: 0,
-    paddingBottom: 6,
-  },
-  iconSlot: {
-    alignItems: "center",
-    height: 34,
-    justifyContent: "center",
-    marginBottom: 2,
-    overflow: "visible",
-    width: 60,
-  },
-  iconContent: {
-    alignItems: "center",
-    borderRadius: 16,
-    height: 32,
-    justifyContent: "center",
-    width: 58,
-  },
-  activeLine: {
-    borderRadius: 3,
-    height: 3,
-    marginTop: 3,
-    width: 23,
-  },
-  label: {
-    fontSize: 10.5,
-    fontWeight: "800",
-    maxWidth: "100%",
-    textAlign: "center",
-  },
-  pressed: {
-    opacity: 0.74,
-    transform: [{ scale: 0.97 }],
-  },
+  shell: { left: 0, minHeight: 76, paddingHorizontal: 16, position: "absolute", right: 0, zIndex: 20 },
+  bar: { alignItems: "stretch", borderRadius: 34, borderWidth: 1, elevation: 12, flexDirection: "row", height: 68, paddingHorizontal: 8, shadowColor: "#000", shadowOffset: { height: 5, width: 0 }, shadowOpacity: 0.22, shadowRadius: 12 },
+  item: { alignItems: "center", flex: 1, justifyContent: "center", minWidth: 0 },
+  iconSlot: { alignItems: "center", height: 28, justifyContent: "center", width: 40 },
+  layer: { alignItems: "center", height: 28, justifyContent: "center", position: "absolute", width: 40 },
+  label: { fontSize: 10.5, fontWeight: "800", marginTop: 3, maxWidth: "100%", textAlign: "center" },
 });

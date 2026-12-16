@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { buildContentNotifications, buildUpdateNotification, type ContentNotification } from "@/lib/content-notifications";
 import { useAppContent } from "@/lib/app-content-provider";
 import { isVersionOlder } from "@/lib/app-update";
+import { useNotificationPreferences } from "@/lib/notification-preferences";
 
 export type AppUpdateInfo = { version: string; minimumVersion: string; title: string; message: string; releaseNotes: string; directUrl: string; storeUrl: string; required: boolean };
 type NotificationContextValue = { notifications: ContentNotification[]; unreadCount: number; isRead: (id: string) => boolean; markRead: (id: string) => void; markAllRead: () => void; clearHistory: () => void; update: AppUpdateInfo | null; updateModalVisible: boolean; openUpdate: () => void; dismissUpdate: () => void };
@@ -14,6 +15,7 @@ const DISMISSED_STORAGE_KEY = "isin-school-content-notification-dismissed-ids";
 
 export function ContentNotificationsProvider({ children }: PropsWithChildren) {
   const { content } = useAppContent();
+  const { preferences } = useNotificationPreferences();
   const news = trpc.school.news.useQuery(undefined, { staleTime: 1000 * 60, refetchInterval: 1000 * 60 });
   const albums = trpc.school.albums.useQuery(undefined, { staleTime: 1000 * 60, refetchInterval: 1000 * 60 });
   const { mutate: syncContentNotifications } = trpc.school.syncContentNotifications.useMutation();
@@ -33,8 +35,8 @@ export function ContentNotificationsProvider({ children }: PropsWithChildren) {
   }, [content, installedVersion, latestVersion]);
   const notifications = useMemo(() => {
     const updateNotification = buildUpdateNotification(update);
-    return [...(updateNotification ? [updateNotification] : []), ...buildContentNotifications(news.data ?? [], albums.data ?? [])].filter((item) => !dismissedIds.includes(item.id));
-  }, [news.data, albums.data, dismissedIds, update]);
+    return [...(updateNotification ? [updateNotification] : []), ...buildContentNotifications(news.data ?? [], albums.data ?? [])].filter((item) => !dismissedIds.includes(item.id)).filter((item) => item.type === "update" ? preferences.update || Boolean(update?.required) : item.type === "news" ? preferences.news : preferences.gallery);
+  }, [news.data, albums.data, dismissedIds, update, preferences]);
 
   useEffect(() => { Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(DISMISSED_STORAGE_KEY)]).then(([read, dismissed]) => { setReadIds(read ? JSON.parse(read) : []); setDismissedIds(dismissed ? JSON.parse(dismissed) : []); }).catch(() => undefined).finally(() => setHydrated(true)); }, []);
   useEffect(() => { if (hydrated) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(readIds.slice(0, 100))).catch(() => undefined); }, [hydrated, readIds]);

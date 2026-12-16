@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -31,3 +33,10 @@ jobs:
         with:
           name: isin-school-apk
           path: android/app/build/outputs/apk/release/*.apk
+      - name: Publish latest APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk isin-school.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest isin-school.apk --prerelease --title "أحدث نسخة من التطبيق" --notes "نسخة تجريبية تُحدَّث تلقائياً مع كل بناء. رابط التنزيل المباشر ثابت."

@@ -17,6 +17,7 @@ export default function TabLayout() {
       tabBar={(props) => <IsinTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        animation: "shift",
         tabBarActiveTintColor: colors.blue,
         tabBarInactiveTintColor: colors.ink,
         tabBarHideOnKeyboard: true,
