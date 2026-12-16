@@ -11,6 +11,7 @@ import { useInteractionSettings } from "@/lib/interaction-settings-provider";
 import { useAppContent } from "@/lib/app-content-provider";
 import { useContentNotifications } from "@/lib/content-notifications-provider";
 import { useNotificationPreferences } from "@/lib/notification-preferences";
+import { usePushStatus } from "@/lib/push-status";
 import { isVersionOlder } from "@/lib/app-update";
 import { DEFAULT_APK_URL, shareAppApk } from "@/lib/share-app";
 import { useThemeContext, type ThemeChoice } from "@/lib/theme-provider";
@@ -107,6 +108,7 @@ export default function SettingsScreen() {
   const updateText = updateStatus === "checking" ? "جاري التحقق..." : updateStatus === "latest" ? "أنت تستخدم أحدث إصدار." : updateStatus === "available" ? "يتوفر إصدار أحدث." : updateStatus === "error" ? "تعذر التحقق، تأكد من الاتصال بالإنترنت." : "تحقق من توفر نسخة أحدث من التطبيق.";
   const updateColor = updateStatus === "latest" ? colors.green : updateStatus === "error" ? colors.red : colors.muted;
   const notificationsOn = permission === "granted";
+  const pushStatus = usePushStatus();
 
   return (
     <ScreenContainer className="px-4">
@@ -122,6 +124,7 @@ export default function SettingsScreen() {
               <Text style={[styles.text, { color: colors.muted }]}>{notificationsOn ? "تصلك أخبار المدرسة وتنبيهاتها على هذا الجهاز." : "فعّلها حتى تصلك أخبار المدرسة وتنبيهاتها المهمة."}</Text>
             </View>
           </View>
+          {pushStatus.state === "error" ? <Text style={[styles.text, { color: colors.red }]}>{`تعذر ربط هذا الهاتف بإشعارات المدرسة: ${pushStatus.reason}`}</Text> : pushStatus.state === "ok" ? <Text style={[styles.text, { color: colors.green }]}>هذا الهاتف مرتبط بإشعارات المدرسة.</Text> : null}
           <View style={styles.buttonRow}>
             {!notificationsOn && permission !== "unknown" ? <SmallButton label="تفعيل الإشعارات" icon="notifications" onPress={() => void enableNotifications()} primary /> : null}
             <SmallButton label="إعدادات إشعارات النظام" icon="settings" onPress={() => void openSystemNotificationSettings()} />

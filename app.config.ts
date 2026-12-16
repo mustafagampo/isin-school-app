@@ -1,5 +1,6 @@
 // Load environment variables with proper priority (system > .env)
 import "./scripts/load-env.js";
+import fs from "node:fs";
 import type { ExpoConfig } from "expo/config";
 
 // Bundle ID format: space.manus.<project_name_dots>.<timestamp>
@@ -38,10 +39,15 @@ const env = {
   androidPackage: bundleId,
 };
 
+// الإشعارات على أندرويد تحتاج ملف Firebase (google-services.json) ومعرّف مشروع Expo.
+const googleServicesFile = fs.existsSync("./google-services.json") ? "./google-services.json" : undefined;
+const easProjectId = (process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? "113aa632-b177-4e49-856d-9d9f458d37f1").trim();
+
 const config: ExpoConfig = {
   name: env.appName,
   slug: env.appSlug,
   version: "1.0.0",
+  ...(easProjectId ? { extra: { eas: { projectId: easProjectId } } } : {}),
   runtimeVersion: { policy: "appVersion" },
   orientation: "portrait",
   icon: "./assets/images/icon.png",
@@ -65,6 +71,7 @@ const config: ExpoConfig = {
     edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
+    ...(googleServicesFile ? { googleServicesFile } : {}),
     versionCode: 1,
     permissions: ["POST_NOTIFICATIONS", "CAMERA", "WRITE_EXTERNAL_STORAGE", "REQUEST_INSTALL_PACKAGES"],
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
