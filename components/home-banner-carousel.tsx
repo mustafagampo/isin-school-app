@@ -5,6 +5,7 @@ import { MaterialIcons } from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { schoolColors } from "@/components/school-ui";
 import { useSchoolColors, useSchoolStyles } from "@/lib/school-theme";
+import { appStorageUrl } from "@/lib/storage-url-client";
 import type { EditableAppContent } from "@/shared/app-content";
 
 type Banner = { id: string; imageUrl: string; title: string; subtitle: string; route: string };
@@ -16,7 +17,7 @@ function getBanners(content: EditableAppContent): Banner[] {
     const title = content[`${key}Title` as keyof EditableAppContent].trim();
     const subtitle = content[`${key}Subtitle` as keyof EditableAppContent].trim();
     const route = content[`${key}Route` as keyof EditableAppContent].trim();
-    return imageUrl ? [{ id: key, imageUrl, title, subtitle, route }] : [];
+    return imageUrl ? [{ id: key, imageUrl: appStorageUrl(imageUrl), title, subtitle, route }] : [];
   });
 }
 
