@@ -111,9 +111,21 @@ export const getLoginUrl = () => {
 export async function startOAuthLogin(): Promise<string | null> {
   // أندرويد: نافذة اختيار حساب Google الأصلية أولاً، والمتصفح احتياط عند الفشل.
   if (ReactNative.Platform.OS === "android") {
-    const { signInWithGoogleNative } = await import("@/lib/google-native-login");
-    const result = await signInWithGoogleNative();
-    if (result !== "unavailable") return null;
+    const mod = await import("@/lib/google-native-login");
+    const result = await mod.signInWithGoogleNative();
+    if (result === "success" || result === "cancelled") return null;
+    if (result === "failed") {
+      // لا نفتح المتصفح تلقائياً: نعرض السبب، والمتصفح خيار احتياطي فقط.
+      ReactNative.Alert.alert(
+        "تعذر تسجيل الدخول المباشر",
+        mod.lastNativeLoginError || "حدث خطأ غير معروف",
+        [
+          { text: "إغلاق", style: "cancel" },
+          { text: "الدخول عبر المتصفح", onPress: () => { void Linking.openURL(getLoginUrl()); } },
+        ],
+      );
+      return null;
+    }
   }
 
   const loginUrl = getLoginUrl();

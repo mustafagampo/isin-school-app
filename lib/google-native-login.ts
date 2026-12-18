@@ -7,7 +7,10 @@ const GOOGLE_WEB_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
   "248033232952-7girdjh0f4b7brcd6v04qg8gsbai48pu.apps.googleusercontent.com";
 
-export type NativeLoginResult = "success" | "cancelled" | "unavailable";
+export type NativeLoginResult = "success" | "cancelled" | "unavailable" | "failed";
+
+// سبب آخر فشل (للعرض للمستخدم)
+export let lastNativeLoginError = "";
 
 let configured = false;
 
@@ -42,7 +45,11 @@ export async function signInWithGoogleNative(): Promise<NativeLoginResult> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken }),
     });
-    if (!res.ok) throw new Error(`google-native ${res.status}`);
+    if (!res.ok) {
+      let detail = "";
+      try { detail = (await res.text()).slice(0, 120); } catch { /* تجاهل */ }
+      throw new Error(`السيرفر رد ${res.status}${detail ? ` - ${detail}` : ""}`);
+    }
     const data = (await res.json()) as { app_session_id?: string; user?: any };
     if (!data.app_session_id || !data.user) throw new Error("رد غير مكتمل من السيرفر");
 
@@ -57,7 +64,8 @@ export async function signInWithGoogleNative(): Promise<NativeLoginResult> {
     });
     return "success";
   } catch (error) {
-    console.warn("[GoogleNative] failed, falling back to browser login:", error);
-    return "unavailable";
+    console.warn("[GoogleNative] failed:", error);
+    lastNativeLoginError = error instanceof Error ? error.message : String(error);
+    return "failed";
   }
 }

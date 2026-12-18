@@ -1,8 +1,12 @@
 import { COOKIE_NAME, ONE_YEAR_MS } from "../../shared/const.js";
 import type { Express, Request, Response } from "express";
+import { OAuth2Client } from "google-auth-library";
 import { getUserByOpenId, upsertUser } from "../db";
 import { getSessionCookieOptions } from "./cookies";
+import { ENV } from "./env";
 import { sdk } from "./sdk";
+
+const googleClient = new OAuth2Client();
 
 function getQueryParam(req: Request, key: string): string | undefined {
   const value = req.query[key];
@@ -131,6 +135,61 @@ export function registerOAuthRoutes(app: Express) {
     } catch (error) {
       console.error("[OAuth] Mobile exchange failed", error);
       res.status(500).json({ error: "OAuth mobile exchange failed" });
+    }
+  });
+
+  app.post("/api/auth/google-native", async (req: Request, res: Response) => {
+    const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
+
+    if (!idToken) {
+      res.status(400).json({ error: "idToken is required" });
+      return;
+    }
+
+    if (!ENV.googleWebClientId) {
+      console.error("[Google Native] GOOGLE_WEB_CLIENT_ID is not configured");
+      res.status(503).json({ error: "Google native login is not configured" });
+      return;
+    }
+
+    let payload;
+    try {
+      const ticket = await googleClient.verifyIdToken({
+        idToken,
+        audience: ENV.googleWebClientId,
+      });
+      payload = ticket.getPayload();
+    } catch (error) {
+      console.warn("[Google Native] ID token verification failed", error);
+      res.status(401).json({ error: "Invalid Google ID token" });
+      return;
+    }
+
+    if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+      res.status(401).json({ error: "Google email is not verified" });
+      return;
+    }
+
+    try {
+      const user = await syncUser({
+        openId: `google:${payload.sub}`,
+        name: payload.name || payload.email,
+        email: payload.email,
+        loginMethod: "google-native",
+        platform: "android",
+      });
+      const sessionToken = await sdk.createSessionToken(`google:${payload.sub}`, {
+        name: user.name || payload.email,
+        expiresInMs: ONE_YEAR_MS,
+      });
+
+      res.json({
+        app_session_id: sessionToken,
+        user: buildUserResponse(user),
+      });
+    } catch (error) {
+      console.error("[Google Native] Session creation failed", error);
+      res.status(500).json({ error: "Google native login failed" });
     }
   });
 
