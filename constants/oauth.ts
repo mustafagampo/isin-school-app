@@ -109,6 +109,13 @@ export const getLoginUrl = () => {
  * @returns Always null, the callback is handled via deep link.
  */
 export async function startOAuthLogin(): Promise<string | null> {
+  // أندرويد: نافذة اختيار حساب Google الأصلية أولاً، والمتصفح احتياط عند الفشل.
+  if (ReactNative.Platform.OS === "android") {
+    const { signInWithGoogleNative } = await import("@/lib/google-native-login");
+    const result = await signInWithGoogleNative();
+    if (result !== "unavailable") return null;
+  }
+
   const loginUrl = getLoginUrl();
 
   if (ReactNative.Platform.OS === "web") {
