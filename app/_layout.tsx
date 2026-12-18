@@ -16,6 +16,7 @@ import { AppContentProvider } from "@/lib/app-content-provider";
 import { NotificationPreferencesProvider } from "@/lib/notification-preferences";
 import { ContentNotificationsProvider } from "@/lib/content-notifications-provider";
 import { WelcomeSplash } from "@/components/welcome-splash";
+import { Onboarding } from "@/components/onboarding";
 import { PushRegistration } from "@/components/push-registration";
 import { RequiredUpdateModal } from "@/components/required-update-modal";
 import {
@@ -210,6 +211,7 @@ export default function RootLayout() {
             <Stack.Screen name="oauth/callback" />
           </AppStack>
           <ThemedStatusBar />
+          {!isAdminDashboardRoute ? <Onboarding /> : null}
           {showWelcomeSplash && !isAdminDashboardRoute ? <WelcomeSplash onFinish={hideWelcomeSplash} /> : null}
           </ContentNotificationsProvider>
           </NotificationPreferencesProvider>
