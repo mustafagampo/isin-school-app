@@ -1,5 +1,6 @@
+import { useResponsive } from "@/lib/responsive";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { I18nManager, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { I18nManager, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { MaterialIcons } from "@/components/app-icon";
@@ -63,9 +64,9 @@ function BannerSlide({ item, active, width, height, styles }: { item: Banner; ac
  */
 export function HomeBannerCarousel({ content }: { content: EditableAppContent }) {
   const styles = useSchoolStyles(baseStyles);
-  const { width: viewportWidth } = useWindowDimensions();
-  const itemWidth = Math.max(viewportWidth - 32, 280);
-  const bannerHeight = Math.round(itemWidth * 7 / 16);
+  const { contentWidth, isLarge } = useResponsive();
+  const itemWidth = Math.max(contentWidth - 32, 280);
+  const bannerHeight = Math.round(isLarge ? Math.min(itemWidth * 7 / 16, 300) : itemWidth * 7 / 16);
   const banners = useMemo(() => getBanners(content), [content]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [restartTick, setRestartTick] = useState(0);

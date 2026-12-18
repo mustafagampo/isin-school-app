@@ -1,3 +1,4 @@
+import { useResponsive } from "@/lib/responsive";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -38,9 +39,12 @@ export function IsinTabBar({ state, descriptors, navigation }: BottomTabBarProps
   const colors = useSchoolColors();
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, 8);
+  const { width } = useResponsive();
+  // على الشاشات الكبيرة يبقى الشريط بعرض مريح بالوسط بدل أن يمتد على كامل العرض.
+  const barWidth = Math.min(width, 560);
 
   return (
-    <View pointerEvents="box-none" style={[styles.shell, { bottom: 0, paddingBottom: bottomInset }]}>
+    <View pointerEvents="box-none" style={[styles.shell, { bottom: 0, paddingBottom: bottomInset }, width > 600 && { left: (width - barWidth) / 2, right: (width - barWidth) / 2 }]}>
       <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: `${colors.border}B8` }]}>
         {state.routes.map((route, index) => {
           const options = descriptors[route.key].options;

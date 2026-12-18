@@ -49,7 +49,7 @@ const config: ExpoConfig = {
   version: "1.0.0",
   ...(easProjectId ? { extra: { eas: { projectId: easProjectId } } } : {}),
   runtimeVersion: { policy: "appVersion" },
-  orientation: "portrait",
+  orientation: "default",
   icon: "./assets/images/icon.png",
   scheme: env.scheme,
   userInterfaceStyle: "automatic",
@@ -72,7 +72,8 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
     ...(googleServicesFile ? { googleServicesFile } : {}),
-    versionCode: 1,
+    // يزيد تلقائياً مع كل بناء على GitHub حتى يُعامل كل بناء كتحديث أحدث للنسخة المثبتة.
+    versionCode: Number.parseInt(process.env.ANDROID_VERSION_CODE ?? "1", 10) || 1,
     permissions: ["POST_NOTIFICATIONS", "CAMERA", "WRITE_EXTERNAL_STORAGE", "REQUEST_INSTALL_PACKAGES"],
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
     intentFilters: [
@@ -138,7 +139,8 @@ const config: ExpoConfig = {
       "expo-build-properties",
       {
         android: {
-          buildArchs: ["armeabi-v7a", "arm64-v8a"],
+          // x86_64 لتعمل على لابتوب أندرويد (Chromebook) والمحاكيات، مع المعالجات 32 و64 بت للهواتف.
+          buildArchs: ["armeabi-v7a", "arm64-v8a", "x86_64"],
           minSdkVersion: 24,
           compileSdkVersion: 36,
           targetSdkVersion: 36,

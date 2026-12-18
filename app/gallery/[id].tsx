@@ -1,3 +1,4 @@
+import { useSchoolAlbumDetail } from "@/lib/school-queries";
 import { Alert, FlatList, Image, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialIcons } from "@/components/app-icon";
 import { useLocalSearchParams } from "expo-router";
@@ -10,7 +11,7 @@ import { trpc } from "@/lib/trpc";
 import { useSchoolColors, useSchoolStyles } from "@/lib/school-theme";
 
 export default function AlbumScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>(); const albumId = Array.isArray(id) ? id[0] : id; const album = trpc.school.albumDetail.useQuery({ id: albumId ?? "" }, { enabled: Boolean(albumId) }); const views = trpc.school.albumViews.useQuery({ albumId: albumId ?? "" }, { enabled: Boolean(albumId), staleTime: 15_000 }); const { mutate: recordAlbumView } = trpc.school.recordAlbumView.useMutation({ onSuccess: () => void views.refetch() }); const recordedAlbumId = useRef<string | null>(null); const [selectedImage, setSelectedImage] = useState<string | null>(null); const [isSaving, setIsSaving] = useState(false); const styles = useSchoolStyles(baseStyles); const colors = useSchoolColors();
+  const { id } = useLocalSearchParams<{ id: string }>(); const albumId = Array.isArray(id) ? id[0] : id; const album = useSchoolAlbumDetail(albumId ?? ""); const views = trpc.school.albumViews.useQuery({ albumId: albumId ?? "" }, { enabled: Boolean(albumId), staleTime: 15_000 }); const { mutate: recordAlbumView } = trpc.school.recordAlbumView.useMutation({ onSuccess: () => void views.refetch() }); const recordedAlbumId = useRef<string | null>(null); const [selectedImage, setSelectedImage] = useState<string | null>(null); const [isSaving, setIsSaving] = useState(false); const styles = useSchoolStyles(baseStyles); const colors = useSchoolColors();
   useEffect(() => { if (albumId && recordedAlbumId.current !== albumId) { recordedAlbumId.current = albumId; recordAlbumView({ albumId }); } }, [albumId, recordAlbumView]);
   const saveSelectedImage = async () => {
     if (!selectedImage || isSaving) return;

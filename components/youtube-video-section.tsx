@@ -1,3 +1,4 @@
+import { useResponsive } from "@/lib/responsive";
 import { createElement, useState } from "react";
 import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
@@ -9,6 +10,7 @@ import { SocialInteractions } from "@/components/social-interactions";
 import { useAuth } from "@/hooks/use-auth";
 
 export function YouTubeVideoSection({ interactionsEnabled = true }: { interactionsEnabled?: boolean }) {
+  const { gridBasis } = useResponsive();
   const { user } = useAuth();
   const videos = trpc.school.youtubeVideos.useQuery(undefined, { staleTime: 1000 * 60 * 5, retry: 1 });
   const [selected, setSelected] = useState<YouTubeVideo | null>(null);
@@ -28,7 +30,7 @@ export function YouTubeVideoSection({ interactionsEnabled = true }: { interactio
       {selected ? <EmbeddedYouTubeVideo video={selected} onClose={() => setSelected(null)} /> : null}
       <View style={styles.grid}>
         {videos.data.map((video) => (
-          <View key={video.id} style={styles.cardColumn}><Pressable accessibilityRole="button" accessibilityLabel={`تشغيل ${video.title}`} onPress={() => setSelected(video)} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+          <View key={video.id} style={[styles.cardColumn, { flexBasis: gridBasis }]}><Pressable accessibilityRole="button" accessibilityLabel={`تشغيل ${video.title}`} onPress={() => setSelected(video)} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
             <View style={styles.thumbnailWrap}><Image source={{ uri: video.thumbnailUrl }} style={styles.thumbnail} /><View style={styles.play}><MaterialIcons name="play-arrow" size={22} color={schoolColors.onGold} /></View></View>
             <Text numberOfLines={2} style={styles.videoTitle}>{video.title}</Text><Text style={styles.date}>{formatDate(video.publishedAt)}</Text>
           </Pressable><SocialInteractions platform="youtube" targetId={video.id} enabled={interactionsEnabled} user={user} /></View>

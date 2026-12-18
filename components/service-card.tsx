@@ -1,3 +1,4 @@
+import { useResponsive } from "@/lib/responsive";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialIcons } from "@/components/app-icon";
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
@@ -38,6 +39,7 @@ type Props = { variant: ServiceVariant; icon: keyof typeof MaterialIcons.glyphMa
 
 export function ServiceCard({ variant, icon, label, onPress }: Props) {
   const colors = useSchoolColors();
+  const { gridBasis } = useResponsive();
   const { colorScheme } = useThemeContext();
   const dark = colorScheme !== "light";
   const accent = ACCENTS[variant][dark ? "dark" : "light"];
@@ -49,7 +51,7 @@ export function ServiceCard({ variant, icon, label, onPress }: Props) {
       accessibilityLabel={label}
       onPress={onPress}
       android_ripple={{ color: `${accent}33` }}
-      style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.pressable, { flexBasis: gridBasis }, pressed && styles.pressed]}
     >
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: `${accent}${dark ? "47" : "55"}` }]}>
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">

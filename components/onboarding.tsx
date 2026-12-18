@@ -63,7 +63,7 @@ function OnboardingPage({ i, pos, width, artSize, page }: { i: number; pos: Shar
   return (
     <Animated.View pointerEvents="none" style={[styles.page, pageStyle]}>
       <Animated.View style={artStyle}><OnboardingArt index={i} size={artSize} /></Animated.View>
-      <Animated.View style={[{ alignItems: "center", alignSelf: "stretch" }, textStyle]}>
+      <Animated.View style={[{ alignItems: "center", alignSelf: "center", maxWidth: 520, width: "100%" }, textStyle]}>
         <Text style={styles.title}>{page.title}</Text>
         <Text style={styles.text}>{page.body}</Text>
         <View style={styles.chips}>
@@ -90,12 +90,12 @@ function Dot({ i, pos, color, activeColor }: { i: number; pos: SharedValue<numbe
 export function Onboarding() {
   const colors = useSchoolColors();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [visible, setVisible] = useState(false);
   const [index, setIndex] = useState(0);
   const pos = useSharedValue(0);
   const startPos = useSharedValue(0);
-  const artSize = Math.min(width * 0.8, 310);
+  const artSize = Math.min(width * 0.8, 310, Math.max(height - 470, 190));
 
   useEffect(() => {
     let active = true;
@@ -133,7 +133,7 @@ export function Onboarding() {
     skip: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
     skipText: { color: colors.muted, fontSize: 14, fontWeight: "800" },
     stageArea: { flex: 1 },
-    bottom: { alignItems: "center", gap: 20, paddingHorizontal: 24 },
+    bottom: { alignItems: "center", alignSelf: "center", gap: 20, maxWidth: 520, paddingHorizontal: 24, width: "100%" },
     dots: { alignItems: "center", flexDirection: "row", gap: 7 },
     button: { alignItems: "center", alignSelf: "stretch", backgroundColor: colors.goldFill, borderRadius: 18, justifyContent: "center", minHeight: 56 },
     buttonText: { color: colors.onGold, fontSize: 16, fontWeight: "900" },

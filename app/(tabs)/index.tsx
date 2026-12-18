@@ -1,10 +1,10 @@
+import { useSchoolNews } from "@/lib/school-queries";
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
 import { MaterialIcons } from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { BrandMark, EmptyState, schoolColors, SectionCard } from "@/components/school-ui";
 import { ScreenContainer } from "@/components/screen-container";
-import { trpc } from "@/lib/trpc";
 import { useAppContent } from "@/lib/app-content-provider";
 import { isServiceCardEnabled } from "@/shared/app-content";
 import { HomeBannerCarousel } from "@/components/home-banner-carousel";
@@ -22,7 +22,7 @@ const BUS_FEES_URL = "https://isinschools.org/bus_transport_lookup.php";
 export default function HomeScreen() {
   const router = useRouter();
   const { content } = useAppContent();
-  const news = trpc.school.news.useQuery(undefined, { staleTime: 1000 * 60 * 5 });
+  const news = useSchoolNews(1000 * 60 * 5);
   const { unreadCount } = useContentNotifications();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const styles = useSchoolStyles(baseStyles);

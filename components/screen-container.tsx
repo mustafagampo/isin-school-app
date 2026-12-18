@@ -4,6 +4,7 @@ import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { cn } from "@/lib/utils";
 import { useColors } from "@/hooks/use-colors";
 import { ScreenBackdrop } from "@/components/screen-backdrop";
+import { useResponsive } from "@/lib/responsive";
 
 export interface ScreenContainerProps extends ViewProps {
   /**
@@ -50,6 +51,7 @@ export function ScreenContainer({
   ...props
 }: ScreenContainerProps) {
   const colors = useColors();
+  const { isLarge, maxWidth } = useResponsive();
   return (
     <View
       style={{ backgroundColor: colors.background }}
@@ -66,7 +68,7 @@ export function ScreenContainer({
         className={cn("flex-1", safeAreaClassName)}
         style={style}
       >
-        <View className={cn("flex-1", className)}>{children}</View>
+        <View className={cn("flex-1", className)} style={isLarge ? { alignSelf: "center", maxWidth, width: "100%" } : undefined}>{children}</View>
       </SafeAreaView>
     </View>
   );

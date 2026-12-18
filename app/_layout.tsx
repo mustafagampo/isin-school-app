@@ -5,9 +5,10 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
-import { I18nManager, Platform } from "react-native";
+import { Dimensions, I18nManager, Platform } from "react-native";
 import { Image } from "expo-image";
 import * as Notifications from "expo-notifications";
+import * as ScreenOrientation from "expo-screen-orientation";
 import "@/lib/_core/nativewind-pressable";
 import { ThemeProvider, useThemeContext } from "@/lib/theme-provider";
 import { useSchoolColors } from "@/lib/school-theme";
@@ -80,6 +81,16 @@ function useNotificationObserver() {
   }, [router]);
 }
 
+/** الهواتف تبقى عمودية، والتابلت واللابتوب (الأصغر بعد فيه 600 فأكثر) تدور وتتغير حجمها بحرية. */
+function useOrientationPolicy() {
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const { width, height } = Dimensions.get("window");
+    if (Math.min(width, height) < 600) ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => undefined);
+    else ScreenOrientation.unlockAsync().catch(() => undefined);
+  }, []);
+}
+
 function GalleryPreloader() {
   const utils = trpc.useUtils();
   useEffect(() => {
@@ -118,6 +129,7 @@ function AppStack({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout() {
   useNotificationObserver();
+  useOrientationPolicy();
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(true);
   const hideWelcomeSplash = useCallback(() => setShowWelcomeSplash(false), []);
   const initialInsets = initialWindowMetrics?.insets ?? DEFAULT_WEB_INSETS;
