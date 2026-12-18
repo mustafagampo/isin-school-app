@@ -11,6 +11,14 @@ export type User = {
   lastSignedIn: Date;
 };
 
+// يُبلغ كل شاشة تستخدم useAuth عند تغيّر الجلسة (دخول أو خروج) حتى تتحدث فوراً.
+const authListeners = new Set<() => void>();
+export function subscribeAuthChange(listener: () => void) {
+  authListeners.add(listener);
+  return () => { authListeners.delete(listener); };
+}
+function emitAuthChange() { authListeners.forEach((listener) => { try { listener(); } catch { /* تجاهل */ } }); }
+
 export async function getSessionToken(): Promise<string | null> {
   try {
     // Web platform uses cookie-based auth, no manual token management needed
@@ -33,7 +41,7 @@ export async function getSessionToken(): Promise<string | null> {
   }
 }
 
-export async function setSessionToken(token: string): Promise<void> {
+async function _setSessionToken(token: string): Promise<void> {
   try {
     // Web platform uses cookie-based auth, no manual token management needed
     if (Platform.OS === "web") {
@@ -51,7 +59,7 @@ export async function setSessionToken(token: string): Promise<void> {
   }
 }
 
-export async function removeSessionToken(): Promise<void> {
+async function _removeSessionToken(): Promise<void> {
   try {
     // Web platform uses cookie-based auth, logout is handled by server clearing cookie
     if (Platform.OS === "web") {
@@ -94,7 +102,7 @@ export async function getUserInfo(): Promise<User | null> {
   }
 }
 
-export async function setUserInfo(user: User): Promise<void> {
+async function _setUserInfo(user: User): Promise<void> {
   try {
     console.log("[Auth] Setting user info...", user);
 
@@ -113,7 +121,7 @@ export async function setUserInfo(user: User): Promise<void> {
   }
 }
 
-export async function clearUserInfo(): Promise<void> {
+async function _clearUserInfo(): Promise<void> {
   try {
     if (Platform.OS === "web") {
       // Use localStorage for web
@@ -127,3 +135,11 @@ export async function clearUserInfo(): Promise<void> {
     console.error("[Auth] Failed to clear user info:", error);
   }
 }
+
+export async function setSessionToken(token: string): Promise<void> { await _setSessionToken(token); emitAuthChange(); }
+
+export async function removeSessionToken(): Promise<void> { await _removeSessionToken(); emitAuthChange(); }
+
+export async function setUserInfo(user: User): Promise<void> { await _setUserInfo(user); emitAuthChange(); }
+
+export async function clearUserInfo(): Promise<void> { await _clearUserInfo(); emitAuthChange(); }

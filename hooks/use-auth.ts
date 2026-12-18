@@ -96,6 +96,16 @@ export function useAuth(options?: UseAuthOptions) {
 
   const isAuthenticated = useMemo(() => Boolean(user), [user]);
 
+  // تحديث صامت (بدون شاشة تحميل) عند تغيّر الجلسة من أي شاشة أخرى.
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const sync = async () => {
+      const token = await Auth.getSessionToken();
+      setUser(token ? await Auth.getUserInfo() : null);
+    };
+    return Auth.subscribeAuthChange(() => { void sync(); });
+  }, []);
+
   useEffect(() => {
     console.log("[useAuth] useEffect triggered, autoFetch:", autoFetch, "platform:", Platform.OS);
     if (autoFetch) {

@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BackButton, EmptyState, SchoolHeader, schoolColors, SectionCard } from "@/components/school-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { trpc } from "@/lib/trpc";
+import { useSchoolColors } from "@/lib/school-theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -13,6 +14,7 @@ const CLEARED_KEY = "isin-notification-log-cleared-at";
 export default function NotificationHistoryScreen() {
   const { user, loading } = useAuth();
   const logs = trpc.appContent.notificationLog.useQuery(undefined, { enabled: user?.email?.trim().toLowerCase() === "mememood@gmail.com" });
+  const themeColors = useSchoolColors();
   const [clearedAt, setClearedAt] = useState(0);
   useEffect(() => { AsyncStorage.getItem(CLEARED_KEY).then((value) => setClearedAt(Number(value) || 0)).catch(() => undefined); }, []);
   const visible = (logs.data ?? []).filter((log) => new Date(log.sentAt).getTime() > clearedAt);
@@ -22,7 +24,7 @@ export default function NotificationHistoryScreen() {
   if (loading) return <ScreenContainer className="px-4"><EmptyState loading title="جارٍ التحقق" text="يتم التحقق من صلاحية الحساب." /></ScreenContainer>;
   if (!authorized) return <ScreenContainer className="px-4"><SchoolHeader title="سجل الإشعارات" subtitle="لوحة Admin" action={<BackButton />} /><EmptyState title="غير مصرح" text="يجب تسجيل الدخول بحساب Admin المصرح به." /></ScreenContainer>;
 
-  return <ScreenContainer className="px-4"><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}><SchoolHeader title="سجل الإشعارات" subtitle="الإشعارات المرسلة مسبقًا" action={<BackButton />} />{visible.length ? <Pressable accessibilityRole="button" onPress={clearAll} style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.7 }]}><MaterialIcons name="delete-sweep" size={19} color={schoolColors.red} /><Text style={styles.clearText}>مسح كل الإشعارات السابقة</Text></Pressable> : null}{logs.isLoading ? <EmptyState loading title="جاري تحميل السجل" text="يتم جلب تفاصيل الإشعارات." /> : visible.length ? visible.map((log) => <SectionCard key={log.id} style={styles.card}><View style={styles.cardHeader}><Text style={styles.source}>{log.source === "automatic" ? "إشعار تلقائي" : "إرسال من Admin"}</Text><Text style={styles.date}>{formatDate(log.sentAt)}</Text></View><Text style={styles.body}>{log.body}</Text>{log.imageUrl ? <Image source={log.imageUrl} contentFit="cover" style={styles.image} /> : null}<View style={styles.meta}><Text style={styles.metaText}>الأجهزة: {log.total}</Text><Text style={styles.metaText}>تم القبول: {log.accepted}</Text><Text style={[styles.metaText, log.failed ? styles.failed : null]}>فشل: {log.failed}</Text></View><Text numberOfLines={1} style={styles.route}>الرابط: {log.url}</Text></SectionCard>) : <EmptyState title="لا يوجد سجل إشعارات" text="ستظهر هنا تفاصيل الإشعارات بعد إرسالها." />}</ScrollView></ScreenContainer>;
+  return <ScreenContainer className="px-4"><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}><SchoolHeader title="سجل الإشعارات" subtitle="الإشعارات المرسلة مسبقًا" action={<BackButton />} />{visible.length ? <Pressable accessibilityRole="button" onPress={clearAll} style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.7 }]}><MaterialIcons name="delete-sweep" size={19} color={themeColors.red} /><Text style={styles.clearText}>مسح كل الإشعارات السابقة</Text></Pressable> : null}{logs.isLoading ? <EmptyState loading title="جاري تحميل السجل" text="يتم جلب تفاصيل الإشعارات." /> : visible.length ? visible.map((log) => <SectionCard key={log.id} style={styles.card}><View style={styles.cardHeader}><Text style={styles.source}>{log.source === "automatic" ? "إشعار تلقائي" : "إرسال من Admin"}</Text><Text style={styles.date}>{formatDate(log.sentAt)}</Text></View><Text style={styles.body}>{log.body}</Text>{log.imageUrl ? <Image source={log.imageUrl} contentFit="cover" style={styles.image} /> : null}<View style={styles.meta}><Text style={styles.metaText}>الأجهزة: {log.total}</Text><Text style={styles.metaText}>تم القبول: {log.accepted}</Text><Text style={[styles.metaText, log.failed ? styles.failed : null]}>فشل: {log.failed}</Text></View><Text numberOfLines={1} style={styles.route}>الرابط: {log.url}</Text></SectionCard>) : <EmptyState title="لا يوجد سجل إشعارات" text="ستظهر هنا تفاصيل الإشعارات بعد إرسالها." />}</ScrollView></ScreenContainer>;
 }
 
 function formatDate(value: string) {

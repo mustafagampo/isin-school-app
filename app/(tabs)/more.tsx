@@ -1,5 +1,5 @@
 import { parseFooterCredit } from "@/shared/footer-credit";
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { MaterialIcons } from "@/components/app-icon";
 import { useRouter } from "expo-router";
@@ -8,7 +8,8 @@ import { BrandMark, SchoolHeader, schoolColors, SectionCard } from "@/components
 import { ScreenContainer } from "@/components/screen-container";
 import { openSchoolSocial, schoolServiceUrls, type SocialPlatform } from "@/lib/school-services";
 import { useAppContent } from "@/lib/app-content-provider";
-import { useSchoolStyles } from "@/lib/school-theme";
+import { useAuth } from "@/hooks/use-auth";
+import { useSchoolColors, useSchoolStyles } from "@/lib/school-theme";
 
 export default function MoreScreen() {
   const router = useRouter();
@@ -16,6 +17,8 @@ export default function MoreScreen() {
   const credit = parseFooterCredit(content.moreFooterCredit);
   const styles = useSchoolStyles(baseStyles);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const confirmLogout = () => Alert.alert("تسجيل الخروج", `سيتم تسجيل الخروج من الحساب${user?.email ? ` ${user.email}` : ""}. تقدر تدخل بحساب آخر بعدها.`, [{ text: "إلغاء", style: "cancel" }, { text: "تسجيل الخروج", style: "destructive", onPress: () => { void logout(); } }]);
 
   return <ScreenContainer className="px-4"><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
     <SchoolHeader title={content.moreHeaderTitle} subtitle={content.moreHeaderSubtitle} />
@@ -28,14 +31,14 @@ export default function MoreScreen() {
       <MenuRow styles={styles} icon="support-agent" label="الدعم الفني" onPress={() => router.push("/support" as never)} last />
     </SectionCard>
     <Text style={styles.groupTitle}>إعدادات التطبيق</Text>
-    <SectionCard style={styles.menu}><MenuRow styles={styles} icon="tune" label="الإعدادات" onPress={() => router.push("/settings" as never)} /><MenuRow styles={styles} icon="admin-panel-settings" label="Admin" onPress={() => router.push("/admin" as never)} last /></SectionCard>
+    <SectionCard style={styles.menu}><MenuRow styles={styles} icon="tune" label="الإعدادات" onPress={() => router.push("/settings" as never)} /><MenuRow styles={styles} icon="admin-panel-settings" label="Admin" onPress={() => router.push("/admin" as never)} last={!user} />{user ? <MenuRow styles={styles} icon="logout" label="تسجيل الخروج" hint={user.email ?? user.name ?? undefined} danger onPress={confirmLogout} last /> : null}</SectionCard>
     <Text style={[styles.groupTitle, styles.socialTitle]}>تابعوا المدرسة</Text>
     <View style={styles.socialRow}><SocialIcon styles={styles} icon="facebook-f" label="Facebook" platform="facebook" /><SocialIcon styles={styles} icon="instagram" label="Instagram" platform="instagram" /><SocialIcon styles={styles} icon="youtube" label="YouTube" platform="youtube" /><WebsiteIcon styles={styles} /></View>
     {credit.visible ? <Pressable accessibilityRole={credit.url ? "link" : undefined} disabled={!credit.url} onPress={() => credit.url && void Linking.openURL(credit.url)} style={({ pressed }) => [styles.credit, pressed && Boolean(credit.url) && styles.pressed]}><Text style={styles.creditText}>{credit.text}</Text></Pressable> : null}
   </ScrollView><WhatsAppModal visible={whatsappOpen} styles={styles} onClose={() => setWhatsappOpen(false)} /></ScreenContainer>;
 }
 
-function MenuRow({ styles, icon, label, onPress, last = false }: { styles: typeof baseStyles; icon: keyof typeof MaterialIcons.glyphMap; label: string; onPress: () => void; last?: boolean }) { return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.menuRow, !last && styles.menuBorder, pressed && styles.pressed]}><View style={styles.menuLeading}><View style={styles.menuIcon}><MaterialIcons name={icon} size={21} color={schoolColors.gold} /></View><Text style={styles.menuLabel}>{label}</Text></View><MaterialIcons name="chevron-left" size={22} color={schoolColors.muted} /></Pressable>; }
+function MenuRow({ styles, icon, label, onPress, last = false, hint, danger = false }: { styles: typeof baseStyles; icon: keyof typeof MaterialIcons.glyphMap; label: string; onPress: () => void; last?: boolean; hint?: string; danger?: boolean }) { const themeColors = useSchoolColors(); return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.menuRow, !last && styles.menuBorder, pressed && styles.pressed]}><View style={styles.menuLeading}><View style={styles.menuIcon}><MaterialIcons name={icon} size={21} color={danger ? themeColors.red : schoolColors.gold} /></View><View style={{ flexShrink: 1 }}><Text style={[styles.menuLabel, danger && { color: themeColors.red }]}>{label}</Text>{hint ? <Text numberOfLines={1} style={{ color: schoolColors.muted, fontSize: 10, marginTop: 2, textAlign: "left" }}>{hint}</Text> : null}</View></View><MaterialIcons name="chevron-left" size={22} color={schoolColors.muted} /></Pressable>; }
 function WhatsAppMenuRow({ styles, onPress }: { styles: typeof baseStyles; onPress: () => void }) { return <Pressable accessibilityRole="button" accessibilityLabel="فتح جهات واتساب" onPress={onPress} style={({ pressed }) => [styles.menuRow, styles.menuBorder, pressed && styles.pressed]}><View style={styles.menuLeading}><View style={styles.menuIcon}><MaterialIcons name="chat-bubble-outline" size={21} color={schoolColors.gold} /></View><Text style={styles.menuLabel}>واتساب</Text></View><MaterialIcons name="chevron-left" size={22} color={schoolColors.muted} /></Pressable>; }
 function WhatsAppModal({ visible, styles, onClose }: { visible: boolean; styles: typeof baseStyles; onClose: () => void }) { const contacts = [{ label: "الاستعلامات", phone: "07808252671" }, { label: "الحسابات المالية", phone: "07877422235" }, { label: "برنامج المتابعة الإلكتروني", phone: "07817207894" }, { label: "الإدارة", phone: "07808252674" }]; const openContact = (phone: string) => { onClose(); void Linking.openURL(`https://wa.me/964${phone.slice(1)}`); }; return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}><Pressable style={styles.modalBackdrop} onPress={onClose}><Pressable style={styles.modalCard} onPress={(event) => event.stopPropagation()}><View style={styles.modalHeader}><Text style={styles.modalTitle}>تواصل عبر واتساب</Text><Pressable accessibilityRole="button" accessibilityLabel="إغلاق" onPress={onClose} style={styles.closeButton}><MaterialIcons name="close" size={21} color={schoolColors.white} /></Pressable></View><Text style={styles.modalHint}>اختر الجهة التي تريد التواصل معها:</Text>{contacts.map((contact) => <Pressable key={contact.phone} accessibilityRole="button" onPress={() => openContact(contact.phone)} style={({ pressed }) => [styles.contactRow, pressed && styles.pressed]}><View style={styles.contactIcon}><MaterialIcons name="chat-bubble-outline" size={19} color={schoolColors.gold} /></View><View style={styles.contactCopy}><Text style={styles.contactLabel}>{contact.label}</Text><Text style={styles.contactPhone}>{contact.phone}</Text></View><MaterialIcons name="open-in-new" size={19} color={schoolColors.muted} /></Pressable>)}</Pressable></Pressable></Modal>; }
 const SOCIAL_COLORS: Record<SocialPlatform, string> = { facebook: "#1877F2", instagram: "#E4405F", youtube: "#FF0000" };
